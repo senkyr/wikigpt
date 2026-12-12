@@ -1,0 +1,53 @@
+# WikiGPT
+
+Malé české jazykové modely trénované od nuly na české Wikipedii a Wikizdrojích, na jediném počítači Jetson Orin NX 16GB.
+Je to výzkumný a výukový projekt: ukazuje, co se dá natrénovat doma za noc nebo za víkend.
+
+*Small Czech language models trained from scratch on Czech Wikipedia and Wikisource, on a single Jetson Orin NX. Research and educational project; the models make up facts. Code MIT, weights CC BY-SA 4.0.*
+
+> **Model si vymýšlí fakta.** Píše text, který zní jako encyklopedie, ale jména, data i události jsou většinou smyšlené,
+> i když se týkají skutečných lidí a míst. Není to chatbot a nehodí se jako zdroj informací.
+
+## Spuštění
+
+```bash
+pip install -r requirements.txt
+python generate.py "Houby rostou"
+python generate.py "Praha je" --tokens 300 --temperature 0.7 --top-p 0.9 --repetition-penalty 1.1
+```
+
+Váhy (134 MB) se při prvním spuštění stáhnou z [Releases](https://github.com/senkyr/wikigpt/releases) a ověří kontrolním součtem.
+Grafická karta není potřeba. Model na text navazuje, začni proto větou nebo jejím začátkem, ne otázkou.
+
+## Modely
+
+| model | parametry | trénink | Wikipedie test | Bílá velryba test |
+|---|---|---|---|---|
+| `wikigpt-c1` | 33,4M | 700M tokenů, 12 h | **1,237** | **1,801** |
+
+Čísla jsou **bity na znak** (BPC), méně je lépe. Pro srovnání: komprese `xz` potřebuje na stejný text z Wikipedie 2,79.
+Testovací články Wikipedie v tréninku nebyly. Bílá velryba také ne, měří, jak si model poradí s beletrií.
+
+**Architektura:** dekodérový Transformer, 8 vrstev × 512, 8 hlav, kontext 1024 tokenů, slovník 16 000 (BPE), RMSNorm, SwiGLU, RoPE, bez biasů.
+
+**Data:** Wikipedie (asi 156 mil. slov, 75 % tréninku) a Wikizdroje (25 %).
+
+## Ukázka
+
+`wikigpt-c1`, první pokus bez vybírání (`--seed 4 --tokens 110 --top-p 0.9 --repetition-penalty 1.1`):
+
+> **Houby rostou**, obývá je až 200 druhů rostlin.
+> Je to silně ohrožený druh, vyskytuje se v širokém pásmu mírného pásu s nejvyšším bodem na území Česka. Jedná se o původní druh jednoho z typů a dobře zdokumentovaných druhů, které jsou tak relativně vzácné. V roce 2007 došlo k dalším překvapivým objevům na lokalitě Nitry (1150 m n. m.) a dále na jih i jihozápadní Moravě, kde vznikly tři největší populace, především ve směru od východu na východ. Z genetické podob
+
+## Omezení
+
+- Fakta jsou smyšlená, text se může zacyklit nebo nečekaně přeskočit na jiné téma.
+- Styl je skoro vždy encyklopedický, i když začátek zní jako pohádka.
+- Model přebírá předsudky a chyby svých zdrojů a nemá žádné bezpečnostní filtry.
+
+## Licence
+
+- **Kód:** MIT (`LICENSE`)
+- **Váhy, konfigurace a tokenizery:** CC BY-SA 4.0, zdroje v [`LICENSE-MODEL.md`](LICENSE-MODEL.md)
+
+Kód vznikl ve spolupráci s jazykovým modelem Claude společnosti Anthropic.

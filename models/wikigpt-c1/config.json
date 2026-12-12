@@ -1,0 +1,30 @@
+{
+  "tokenizer": "hf_bpe_ws",
+  "vocab_size": 16000,
+  "context_length": 1024,
+  "batch_size": 8,
+  "dropout": 0.0,
+  "learning_rate": 0.002,
+  "warmup_frac": 0.02,
+  "min_lr_frac": 0.1,
+  "weight_decay": 0.1,
+  "wd_matrices_only": true,
+  "norm": "rmsnorm",
+  "mlp": "swiglu",
+  "pos": "rope",
+  "bias": false,
+  "corpus": {
+    "wiki": 0.75,
+    "wikizdroje": 0.25,
+    "velryba": 0.0
+  },
+  "train_tokens": 700000000,
+  "eval_every": 1000,
+  "eval_tokens": 1000000,
+  "select_on": "wiki_val",
+  "description": "Fáze C, noční běh: c1 8×512 (33M), kontext 1024, LR 2e-3, poměr 75/25/0 (6 + 2 okna z 8), 700M tokenů, výběr podle wiki val",
+  "model_layers": 8,
+  "model_dim": 512,
+  "model_heads": 8,
+  "model_ff_dim": 2048
+}
