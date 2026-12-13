@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Popletopedie
+Comment=Encyklopedie, kterou píše stroj
+Exec=@DIR@/aplikace.sh
+Icon=@DIR@/web/ikona.svg
+Terminal=false
+Categories=Education;

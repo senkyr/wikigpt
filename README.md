@@ -8,7 +8,26 @@ Je to výzkumný a výukový projekt: ukazuje, co se dá natrénovat doma za noc
 > **Model si vymýšlí fakta.** Píše text, který zní jako encyklopedie, ale jména, data i události jsou většinou smyšlené,
 > i když se týkají skutečných lidí a míst. Není to chatbot a nehodí se jako zdroj informací.
 
-## Spuštění
+## Popletopedie
+
+K čemu je model, který si všechno vymýšlí? Může psát popletenou encyklopedii. Napíšeš začátek článku, třeba „Knedlík je“,
+a stroj ho sebejistě dopíše.
+
+![Popletopedie: článek, jehož začátek napsal člověk a zbytek model](popletopedie/ukazka.png)
+
+Aplikace běží celá na tvém počítači a za běhu nepotřebuje internet ani grafickou kartu. Je dělaná pro Raspberry Pi 5 s monitorem
+a klávesnicí, funguje ale na každém 64bitovém Linuxu s desktopem. Stáhni
+[`Popletopedie-c2.zip`](https://github.com/senkyr/wikigpt/releases/download/wikigpt-c2/Popletopedie-c2.zip) (257 MB i s modelem) a pak:
+
+```bash
+unzip Popletopedie-c2.zip && cd Popletopedie
+./install.sh        # jednou: balíčky Pythonu a zkouška modelu
+./aplikace.sh       # přes celou obrazovku, s --okno v běžném okně
+```
+
+Podrobný návod i zdrojový kód jsou ve složce [`popletopedie/`](popletopedie/).
+
+## Spuštění modelu z příkazové řádky
 
 ```bash
 pip install -r requirements.txt

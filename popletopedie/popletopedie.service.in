@@ -1,0 +1,16 @@
+# Šablona služby systemd; install.sh z ní vyrobí popletopedie.service se skutečnými cestami.
+[Unit]
+Description=Popletopedie (lokální server jazykového modelu)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/.venv/bin/python @DIR@/popletopedie.py --port 8080
+Restart=on-failure
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

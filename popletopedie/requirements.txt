@@ -1,0 +1,6 @@
+# Popletopedie: balíčky Pythonu (instaluje je install.sh do .venv).
+# torch se instaluje zvlášť z indexu jen pro CPU (https://download.pytorch.org/whl/cpu):
+# obyčejný pip z pypi.org by na ARM64 stáhl několikagigabajtovou verzi s CUDA.
+torch>=2.4        # nn.RMSNorm je od 2.4; ověřeno s 2.15.0+cpu
+tokenizers>=0.20  # ověřeno s 0.23
+numpy             # PyTorch bez něj při startu varuje

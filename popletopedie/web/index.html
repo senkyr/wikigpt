@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popletopedie</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%238a3b12'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' font-family='Georgia,serif' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E">
+<script>
+  // motiv hned na začátku, ať stránka neproblikne: uložená volba, jinak podle systému
+  document.documentElement.dataset.theme = localStorage.getItem('popletopedie-motiv')
+    || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
+<style>
+  :root { color-scheme: light;
+    --bg: #f6f4ef; --paper: #fffdf8; --ink: #1f1d1a; --muted: #6b665d; --line: #e3ded3;
+    --accent: #8a3b12; --accent-ink: #fff; --gen: #f1e6d6; --pill: #ece6da;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  }
+  :root[data-theme="dark"] { color-scheme: dark;
+    --bg: #171614; --paper: #201e1b; --ink: #ebe6dc; --muted: #a39d92; --line: #36332e;
+    --accent: #e08a5a; --accent-ink: #1b120c; --gen: #33291f; --pill: #2b2925; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); }
+  /* přepínač světlý / tmavý v pravém horním rohu stránky */
+  #theme { position: absolute; top: 14px; right: 16px; width: 38px; height: 38px; padding: 0; border-radius: 999px;
+           border: 1px solid var(--line); background: var(--paper); color: var(--muted); cursor: pointer;
+           display: grid; place-items: center; }
+  #theme:hover { color: var(--ink); }
+  #theme svg { width: 18px; height: 18px; }
+  :root[data-theme="dark"] #theme .moon, :root[data-theme="light"] #theme .sun { display: none; }
+
+  /* hotové začátky článků */
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; }
+  .presets span { color: var(--muted); font-size: 13px; margin-right: 2px; }
+  .presets button { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; background: var(--paper);
+                    color: var(--ink); font: italic 15px var(--serif); cursor: pointer; }
+  .presets button:hover:not(:disabled) { border-color: var(--accent); }
+
+  main { max-width: 760px; margin: 0 auto; padding: 36px 20px 48px; }
+  h1 { font: 600 34px/1.1 var(--serif); margin: 0; letter-spacing: .01em; }
+  h1 .dash { color: var(--muted); font-weight: 400; }
+  .tagline { color: var(--muted); margin: 6px 0 18px; font: italic 17px/1.4 var(--serif); }
+
+  /* lišta nad článkem: přepínač a nápověda vlevo, Ulož a Nový vpravo; zůstává vidět i při posunu */
+  .toolbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px;
+             flex-wrap: wrap; padding: 10px 0; background: var(--bg); }
+  .actions { margin-left: auto; display: flex; gap: 8px; }
+  .pills { display: inline-flex; padding: 3px; gap: 2px; background: var(--pill); border-radius: 999px; }
+  .pills button { border: 0; border-radius: 999px; padding: 5px 14px; background: transparent; color: var(--muted);
+                  font: 500 14px var(--sans); cursor: pointer; }
+  .pills button[aria-checked="true"] { background: var(--paper); color: var(--ink);
+                                       box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+  #hint { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+  article.writing { cursor: text; }
+  article { position: relative; margin-top: 2px; background: var(--paper); border: 1px solid var(--line);
+            border-radius: 12px; padding: 26px 30px; min-height: 220px; font: 19px/1.65 var(--serif);
+            overflow: hidden; }
+  textarea { display: block; width: 100%; min-height: 1.65em; padding: 0; border: 0; outline: none; resize: none;
+             background: transparent; color: var(--ink); font: inherit; overflow: hidden; }
+  textarea::placeholder { color: var(--muted); font-style: italic; opacity: .9; }
+  #out p { margin: 0 0 .8em; white-space: pre-wrap; }
+  #out p:last-child { margin-bottom: 0; }
+  /* text stroje: lehce tónovaný podklad. Svislé odsazení řádkového prvku rozložení nemění (řádky na sebe
+     navážou), vodorovně jen stín vpravo, aby text při převzetí neposkočil a nepřekryl lidský text */
+  #out .gen { background: var(--gen); padding: .22em 0; box-shadow: 3px 0 0 var(--gen);
+              box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .cursor::after { content: "▍"; color: var(--accent); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #pause { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); opacity: .6; }
+
+  button.ghost { border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; background: var(--paper);
+                 color: var(--ink); font: 500 15px var(--sans); cursor: pointer; }
+  /* Nový je hlavní akce po dopsání: dostupný = plná barva, ať ho nikdo nepřehlédne */
+  #new:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  #new:not(:disabled) kbd { color: inherit; opacity: .8; }
+  /* kdo po převzetí klikne do textu nebo píše, tomu Nový zazáří: tudy se začíná znovu */
+  #new.nudge { animation: nudge .7s ease-out 2; }
+  @keyframes nudge {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 65%, transparent); transform: scale(1.06); }
+    100% { box-shadow: 0 0 0 14px transparent; transform: scale(1); }
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  kbd { font: 11px var(--sans); color: var(--muted); margin-left: 4px; }
+  footer { margin-top: 34px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+  @media (max-width: 520px) {
+    main { padding-top: 24px; }
+    article { padding: 20px 18px; font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<button id="theme" type="button" title="Světlý / tmavý režim (F9)" aria-label="Přepnout světlý a tmavý režim">
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+</button>
+<main>
+  <h1>Po<span class="dash">-</span>ple<span class="dash">-</span>to<span class="dash">-</span>pedie</h1>
+  <p class="tagline">Encyklopedie, kterou píše popletený stroj. Zní to věrohodně, ale je to celé vymyšlené.</p>
+
+  <div class="presets" id="presets"><span>Zkuste třeba:</span></div>
+
+  <div class="toolbar">
+    <div class="pills" role="radiogroup" aria-label="Kdy začne psát stroj">
+      <button type="button" role="radio" data-mode="pauza" aria-checked="true">po pauze</button>
+      <button type="button" role="radio" data-mode="enter" aria-checked="false">čekat</button>
+    </div>
+    <kbd>F2</kbd>
+    <span id="hint"></span>
+    <div class="actions">
+      <button class="ghost" id="save" type="button" disabled>Ulož <kbd>Ctrl+S</kbd></button>
+      <button class="ghost" id="new" type="button" disabled>Nový <kbd>Esc</kbd></button>
+    </div>
+  </div>
+
+  <article id="article">
+    <textarea id="prompt" rows="1" maxlength="500" spellcheck="false" autofocus
+              placeholder="Začněte psát článek, třeba „Karel IV. byl“…"></textarea>
+    <div id="out" hidden></div>
+    <div id="pause"></div>
+  </article>
+
+  <footer>
+    Články píše malý jazykový model (69 milionů parametrů) natrénovaný na textech české Wikipedie
+    a Wikizdrojů (licence CC BY-SA 4.0). Češtinu ovládá, fakta, jména, data a čísla si ale vymýšlí.
+  </footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const PAUSE_MS = 3000;            // po pauze: stroj převezme po tolika ms bez psaní…
+const MIN_WORDS = 2;              // …a jen když je napsáno aspoň tolik slov
+const HINTS = {
+  pauza: 'Stroj převezme, když se na 3 s zastavíte. Enter hned.',
+  enter: 'Stroj převezme po stisku Enter.',
+};
+
+// Hotové začátky: kliknutím se doplní a stroj hned píše
+const PRESETS = ['Karel IV. byl', 'Sopka je', 'Knedlík je', 'Pražský orloj je', 'Kočka domácí je'];
+
+let mode = localStorage.getItem('popletopedie-rezim') === 'enter' ? 'enter' : 'pauza';
+let phase = 'human';              // human = píše člověk, machine = píše stroj, done = hotovo (psát nejde)
+let doc = { prompt: '', text: '' };
+let controller = null, pauseTimer = null;
+let followScroll = true;          // posouvat stránku za psaním stroje; vypne se, když člověk roluje nahoru
+addEventListener('wheel', e => { if (phase === 'machine') followScroll = e.deltaY > 0 && followScroll; });
+addEventListener('keydown', e => { if (phase === 'machine' && ['PageUp', 'ArrowUp', 'Home'].includes(e.key)) followScroll = false; });
+
+// ---------- režim převzetí ----------
+function setMode(m) {
+  mode = m;
+  localStorage.setItem('popletopedie-rezim', m);
+  for (const b of document.querySelectorAll('.pills button')) b.setAttribute('aria-checked', b.dataset.mode === m);
+  if (phase === 'human') $('hint').textContent = HINTS[m];
+  schedulePause();
+}
+
+// Fáze určuje, co jde: Nový od chvíle, kdy stroj začne psát, Ulož až po dopsání
+function setPhase(p, message) {
+  phase = p;
+  $('new').disabled = p === 'human';
+  $('save').disabled = p !== 'done';
+  $('prompt').hidden = p !== 'human';
+  $('article').classList.toggle('writing', p === 'human');
+  for (const b of $('presets').querySelectorAll('button')) b.disabled = p !== 'human';
+  $('out').hidden = p === 'human';
+  $('hint').textContent = message ?? {
+    human: HINTS[mode],
+    machine: 'Stroj píše… Esc = zahodit',
+    done: 'Hotovo. Ctrl+S = uložit, Esc = nový článek',
+  }[p];
+}
+for (const b of document.querySelectorAll('.pills button')) b.onclick = () => { setMode(b.dataset.mode); focusWriting(); };
+
+for (const text of PRESETS) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = text + '…';
+  b.onclick = () => {
+    if (phase !== 'human') return;
+    $('prompt').value = text;
+    takeover();
+  };
+  $('presets').append(b);
+}
+
+// ---------- světlý / tmavý režim ----------
+function toggleTheme() {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem('popletopedie-motiv', t);
+}
+$('theme').onclick = () => { toggleTheme(); focusWriting(); };
+
+function focusWriting() { if (phase === 'human') $('prompt').focus(); }
+
+// ---------- psaní člověka ----------
+function grow() { const t = $('prompt'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+
+function stopPause() {
+  clearTimeout(pauseTimer); pauseTimer = null;
+  const bar = $('pause'); bar.style.transition = 'none'; bar.style.width = '0';
+}
+function schedulePause() {
+  stopPause();
+  const words = $('prompt').value.trim().split(/\s+/).filter(Boolean).length;
+  if (phase !== 'human' || mode !== 'pauza' || words < MIN_WORDS) return;
+  const bar = $('pause');
+  void bar.offsetWidth;                                   // restart animace proužku
+  bar.style.transition = `width ${PAUSE_MS}ms linear`; bar.style.width = '100%';
+  pauseTimer = setTimeout(takeover, PAUSE_MS);
+}
+
+$('prompt').addEventListener('input', () => { grow(); schedulePause(); });
+$('prompt').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); takeover(); return; }   // nový řádek v začátku článku není
+  if (!['Escape', 'F2', 'F9'].includes(e.key)) schedulePause();               // i šipky a mazání = člověk ještě píše
+});
+
+// ---------- psaní stroje ----------
+function render(streaming) {
+  const out = $('out');
+  out.replaceChildren();
+  const full = doc.prompt + doc.text;
+  const paras = full.split('\n');
+  let pos = 0;
+  paras.forEach((para, i) => {
+    const last = i === paras.length - 1;
+    const p = document.createElement('p');
+    const humanEnd = Math.max(0, Math.min(para.length, doc.prompt.length - pos));
+    if (humanEnd) p.append(para.slice(0, humanEnd));
+    if (para.length > humanEnd) {
+      const gen = document.createElement('span');
+      gen.className = 'gen';
+      gen.textContent = para.slice(humanEnd);
+      p.append(gen);
+    }
+    if (streaming && last) p.classList.add('cursor');
+    if (para.length || (streaming && last)) out.append(p);
+    pos += para.length + 1;
+  });
+  // stroj píše pod spodní okraj obrazovky → posunout (jen když tam člověk sám nenarolloval nahoru)
+  const lastP = out.lastElementChild;
+  if (streaming && lastP && followScroll) {
+    const r = lastP.getBoundingClientRect();
+    if (r.bottom > innerHeight - 24) scrollBy(0, r.bottom - innerHeight + 24);
+  }
+}
+
+// Konec článku: neukončenou poslední větu useknout. Konec věty = interpunkce, za ní konec textu, nový
+// odstavec, nebo mezera a velké písmeno. Tečka za zkratkou („sv. Václav“), iniciálou („J. Novák“) nebo
+// římskou číslicí („Karel IV.“) konec věty není. Stejný seznam zkratek je v popletopedie.py.
+const ABBREVIATIONS = new Set('sv tzv např resp příp popř mj tj tzn str odd čp st stol roč kap obr tab vyd red nakl gen genmjr plk pplk mjr kpt npor por prof doc dr ing mgr mudr phdr judr rndr paeddr thdr bc arch ul nám vč cca př ml hl mil tis mld kč ks max min lat angl něm fr řec it šp rus maď pol slov kr'.split(' '));
+function isSentenceEnd(word, punct) {
+  if (punct !== '.') return true;
+  word = word.replace(/^[(„"“[]+/, '');
+  return !(/^[IVXLCDM]+$/.test(word) || /^\p{L}$/u.test(word) || ABBREVIATIONS.has(word.toLowerCase()));
+}
+function finish(text) {
+  text = text.replace(/\s+$/, '');
+  const re = /(\S*?)([.!?…])[“")\]]?(?=\n|\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ„]|$)/g;
+  let cut = 0, m;
+  while ((m = re.exec(text))) if (isSentenceEnd(m[1], m[2])) cut = m.index + m[0].length;
+  return cut ? text.slice(0, cut) : text + '…';
+}
+
+async function takeover() {
+  const prompt = $('prompt').value;
+  if (phase !== 'human' || !prompt.trim()) return;
+  stopPause();
+  doc = { prompt: prompt.trim(), text: '' };
+  followScroll = true;
+  setPhase('machine');
+  render(true);
+  const mine = controller = new AbortController();
+  let done = null;
+  try {
+    const res = await fetch('/api/napis', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt }), signal: mine.signal,
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { value, done: end } = await reader.read();
+      if (end) break;
+      buf += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf('\n')) >= 0) {
+        const ev = JSON.parse(buf.slice(0, nl)); buf = buf.slice(nl + 1);
+        if (ev.prompt !== undefined) doc.prompt = ev.prompt;
+        else if (ev.text !== undefined) doc.text += ev.text;
+        else if (ev.done) done = ev;
+        render(true);
+      }
+    }
+    doc.text = finish(doc.text);
+    render(false);
+    setPhase('done', done ? `Hotovo za ${done.seconds} s. Ctrl+S = uložit, Esc = nový článek` : undefined);
+  } catch (e) {
+    if (e.name === 'AbortError') return;                  // Nový: stránku už vyčistil
+    if (!doc.text) {                                      // stroj nezačal: vrátit člověku jeho text
+      setPhase('human', 'Chyba: ' + e.message); focusWriting();
+    } else {
+      doc.text = finish(doc.text); render(false); setPhase('done', 'Chyba: ' + e.message);
+    }
+  } finally {
+    if (controller === mine) controller = null;
+  }
+}
+
+// ---------- Ulož a Nový ----------
+// Chromium otevře systémový dialog „Uložit jako“ (File System Access API), jiný prohlížeč
+// soubor stáhne (aplikace.sh mu nastaví, aby se zeptal, kam)
+function fileName() {
+  const slug = doc.prompt.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  return `popletopedie-${slug || 'clanek'}.txt`;
+}
+
+async function save() {
+  if ($('save').disabled) return;
+  const date = new Date().toLocaleDateString('cs-CZ');
+  const body = `${doc.prompt}${doc.text}\n\n(Popletopedie, ${date}. Text vymyslel jazykový model, fakta neplatí.)\n`;
+  if (window.showSaveFilePicker) {
+    try {
+      const file = await showSaveFilePicker({
+        suggestedName: fileName(),
+        types: [{ description: 'Textový soubor', accept: { 'text/plain': ['.txt'] } }],
+      });
+      const out = await file.createWritable();
+      await out.write(body);
+      await out.close();
+      $('hint').textContent = `Uloženo: ${file.name}. Esc = nový článek`;
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;                // uživatel dialog zavřel
+      // jiná chyba (prohlížeč API zakázal): zkusit obyčejné stažení
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([body], { type: 'text/plain;charset=utf-8' }));
+  a.download = fileName();
+  document.body.append(a);          // Firefox stahuje spolehlivě jen odkaz vložený do stránky
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  $('hint').textContent = `Ukládám ${a.download}. Esc = nový článek`;
+}
+
+function fresh() {
+  if ($('new').disabled) return;
+  if (controller) { controller.abort(); controller = null; }
+  stopPause();
+  doc = { prompt: '', text: '' };
+  $('out').replaceChildren();
+  $('prompt').value = '';
+  setPhase('human');
+  grow();
+  window.scrollTo(0, 0);
+  focusWriting();
+}
+
+// Po převzetí psát nejde: klik do textu nebo psaní upozorní na Nový
+function nudgeNew() {
+  const b = $('new');
+  if (b.disabled) return;
+  b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+}
+// Klik kamkoli do prázdné plochy článku, dokud píše člověk = psát (kurzor na konec textu)
+$('article').addEventListener('mousedown', e => {
+  if (phase !== 'human') { nudgeNew(); return; }
+  if (e.target === $('prompt')) return;
+  e.preventDefault();
+  const t = $('prompt');
+  t.focus();
+  t.setSelectionRange(t.value.length, t.value.length);
+});
+document.addEventListener('keydown', e => {
+  const typing = (e.key.length === 1 || ['Enter', 'Backspace', 'Delete'].includes(e.key))
+    && !e.ctrlKey && !e.metaKey && !e.altKey;
+  if (phase !== 'human' && typing) nudgeNew();
+});
+
+$('save').onclick = save;
+$('new').onclick = fresh;
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+  else if (e.key === 'Escape') { e.preventDefault(); if (!$('new').disabled) fresh(); }
+  else if (e.key === 'F9') { e.preventDefault(); toggleTheme(); }
+  else if (e.key === 'F2') { e.preventDefault(); setMode(mode === 'pauza' ? 'enter' : 'pauza'); focusWriting(); }
+});
+
+setPhase('human');
+setMode(mode);
+grow();
+</script>
+</body>
+</html>
