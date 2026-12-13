@@ -1,0 +1,30 @@
+{
+  "tokenizer": "hf_bpe_ws",
+  "vocab_size": 16000,
+  "context_length": 1024,
+  "batch_size": 8,
+  "dropout": 0.0,
+  "learning_rate": 0.001,
+  "warmup_frac": 0.02,
+  "min_lr_frac": 0.1,
+  "weight_decay": 0.1,
+  "wd_matrices_only": true,
+  "norm": "rmsnorm",
+  "mlp": "swiglu",
+  "pos": "rope",
+  "bias": false,
+  "corpus": {
+    "wiki": 0.75,
+    "wikizdroje": 0.25,
+    "velryba": 0.0
+  },
+  "train_tokens": 1300000000,
+  "eval_every": 2000,
+  "eval_tokens": 1000000,
+  "select_on": "wiki_val",
+  "description": "Fáze C, víkendový běh doma: c2 12×640 (69M), kontext 1024, LR 1e-3 (krátká sonda 11. 12.), poměr 75/25/0 (6 + 2 okna z 8, jako c1), 1,3 mld. tokenů (Wikipedie ~3,5×, Wikizdroje ze skenů ~5,8×), výběr podle wiki val; validace i na Wikizdrojích",
+  "model_layers": 12,
+  "model_dim": 640,
+  "model_heads": 10,
+  "model_ff_dim": 2560
+}

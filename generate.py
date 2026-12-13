@@ -49,7 +49,7 @@ def load(name, device='cpu'):
 def main():
     parser = argparse.ArgumentParser(description='Generování textu modelem WikiGPT')
     parser.add_argument('prompt')
-    parser.add_argument('--model', default='wikigpt-c1')
+    parser.add_argument('--model', default='wikigpt-c2')
     parser.add_argument('--tokens', type=int, default=200)
     parser.add_argument('--temperature', type=float, default=0.8)
     parser.add_argument('--top-p', type=float, default=1.0)

@@ -16,25 +16,32 @@ python generate.py "Houby rostou"
 python generate.py "Praha je" --tokens 300 --temperature 0.7 --top-p 0.9 --repetition-penalty 1.1
 ```
 
-Váhy (134 MB) se při prvním spuštění stáhnou z [Releases](https://github.com/senkyr/wikigpt/releases) a ověří kontrolním součtem.
-Grafická karta není potřeba. Model na text navazuje, začni proto větou nebo jejím začátkem, ne otázkou.
+Váhy (277 MB) se při prvním spuštění stáhnou z [Releases](https://github.com/senkyr/wikigpt/releases) a ověří kontrolním součtem.
+Grafická karta není potřeba. Menší a rychlejší model (134 MB) zvolíš přes `--model wikigpt-c1`. Model na text navazuje, začni proto větou nebo jejím začátkem, ne otázkou.
 
 ## Modely
 
 | model | parametry | trénink | Wikipedie test | Bílá velryba test |
 |---|---|---|---|---|
-| `wikigpt-c1` | 33,4M | 700M tokenů, 12 h | **1,237** | **1,801** |
+| **`wikigpt-c2`** | 69,2M | 1 300M tokenů, 41 h | **1,127** | **1,696** |
+| `wikigpt-c1` | 33,4M | 700M tokenů, 12 h | 1,237 | 1,801 |
 
 Čísla jsou **bity na znak** (BPC), méně je lépe. Pro srovnání: komprese `xz` potřebuje na stejný text z Wikipedie 2,79.
 Testovací články Wikipedie v tréninku nebyly. Bílá velryba také ne, měří, jak si model poradí s beletrií.
 
-**Architektura:** dekodérový Transformer, 8 vrstev × 512, 8 hlav, kontext 1024 tokenů, slovník 16 000 (BPE), RMSNorm, SwiGLU, RoPE, bez biasů.
+**Architektura:** dekodérový Transformer, c2 má 12 vrstev × 640 a 10 hlav, c1 8 vrstev × 512 a 8 hlav. Kontext 1024 tokenů, slovník 16 000 (BPE), RMSNorm, SwiGLU, RoPE, bez biasů.
 
 **Data:** Wikipedie (asi 156 mil. slov, 75 % tréninku) a Wikizdroje (25 %).
 
 ## Ukázka
 
-`wikigpt-c1`, první pokus bez vybírání (`--seed 4 --tokens 110 --top-p 0.9 --repetition-penalty 1.1`):
+První pokus bez vybírání, oba modely se stejným nastavením (`--seed 4 --tokens 110 --top-p 0.9 --repetition-penalty 1.1`).
+
+`wikigpt-c2`:
+
+> **Houby rostou** v bambusové kůře, které se při poranění poškodí. Poté se ze strany na stranu, s postupem do výšky, přilepí na stěnu. Poškozený mízní systém se postupně uzavírá a přechází do prodlouženého žlutohnědého až oranžovohnědého retikulopodu. Zde se z něj vystřikuje hnědé vlákno. Při přechodu do horké vody se z něho vytryskají hořčíkové soli. Smrtelná dávka je 2 g/
+
+`wikigpt-c1`:
 
 > **Houby rostou**, obývá je až 200 druhů rostlin.
 > Je to silně ohrožený druh, vyskytuje se v širokém pásmu mírného pásu s nejvyšším bodem na území Česka. Jedná se o původní druh jednoho z typů a dobře zdokumentovaných druhů, které jsou tak relativně vzácné. V roce 2007 došlo k dalším překvapivým objevům na lokalitě Nitry (1150 m n. m.) a dále na jih i jihozápadní Moravě, kde vznikly tři největší populace, především ve směru od východu na východ. Z genetické podob
