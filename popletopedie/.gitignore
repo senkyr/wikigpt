@@ -2,3 +2,5 @@
 __pycache__/
 popletopedie.service
 popletopedie.desktop
+online/dist/
+node_modules/

@@ -1,0 +1,12 @@
+{
+  "name": "popletopedie-online",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "jadro": "asc jadro.ts -o jadro.wasm -O3 --noAssert --runtime stub --enable simd",
+    "build": "node sestav.mjs"
+  },
+  "devDependencies": {
+    "assemblyscript": "0.28.21"
+  }
+}

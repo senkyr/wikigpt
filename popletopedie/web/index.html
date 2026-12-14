@@ -267,6 +267,27 @@ function finish(text) {
   return cut ? text.slice(0, cut) : text + '…';
 }
 
+// Události ze serveru: {prompt}, {text}…, {done}; jeden JSON na řádek
+async function* fromServer(prompt, signal) {
+  const res = await fetch('/api/napis', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt }), signal,
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    buf += dec.decode(value, { stream: true });
+    let nl;
+    while ((nl = buf.indexOf('\n')) >= 0) {
+      const ev = JSON.parse(buf.slice(0, nl)); buf = buf.slice(nl + 1);
+      yield ev;
+    }
+  }
+}
+
 async function takeover() {
   const prompt = $('prompt').value;
   if (phase !== 'human' || !prompt.trim()) return;
@@ -278,29 +299,19 @@ async function takeover() {
   const mine = controller = new AbortController();
   let done = null;
   try {
-    const res = await fetch('/api/napis', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt }), signal: mine.signal,
-    });
-    if (!res.ok) throw new Error(await res.text());
-    const reader = res.body.getReader(), dec = new TextDecoder();
-    let buf = '';
-    for (;;) {
-      const { value, done: end } = await reader.read();
-      if (end) break;
-      buf += dec.decode(value, { stream: true });
-      let nl;
-      while ((nl = buf.indexOf('\n')) >= 0) {
-        const ev = JSON.parse(buf.slice(0, nl)); buf = buf.slice(nl + 1);
-        if (ev.prompt !== undefined) doc.prompt = ev.prompt;
-        else if (ev.text !== undefined) doc.text += ev.text;
-        else if (ev.done) done = ev;
-        render(true);
-      }
+    // Online verze (popletopedie/online) má model přímo v prohlížeči, jinak píše lokální server
+    const online = window.popletopedieOnline;
+    const say = message => { if (controller === mine) setPhase('machine', message); };
+    for await (const ev of online ? online.write(prompt, mine.signal, say) : fromServer(prompt, mine.signal)) {
+      if (ev.prompt !== undefined) doc.prompt = ev.prompt;
+      else if (ev.text !== undefined) doc.text += ev.text;
+      else if (ev.done) done = ev;
+      render(true);
     }
     doc.text = finish(doc.text);
     render(false);
     setPhase('done', done ? `Hotovo za ${done.seconds} s. Ctrl+S = uložit, Esc = nový článek` : undefined);
+    online?.log(doc, done);
   } catch (e) {
     if (e.name === 'AbortError') return;                  // Nový: stránku už vyčistil
     if (!doc.text) {                                      // stroj nezačal: vrátit člověku jeho text
