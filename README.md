@@ -13,9 +13,12 @@ Je to výzkumný a výukový projekt: ukazuje, co se dá natrénovat doma za noc
 K čemu je model, který si všechno vymýšlí? Může psát popletenou encyklopedii. Napíšeš začátek článku, třeba „Knedlík je“,
 a stroj ho sebejistě dopíše.
 
+**Vyzkoušej ji v prohlížeči: <https://popletopedie.onrender.com>** (poprvé stáhne 70 MB, model pak běží přímo u tebe;
+jak to funguje, popisuje [`popletopedie/online/`](popletopedie/online/)).
+
 ![Popletopedie: článek, jehož začátek napsal člověk a zbytek model](popletopedie/ukazka.png)
 
-Aplikace běží celá na tvém počítači a za běhu nepotřebuje internet ani grafickou kartu. Je dělaná pro Raspberry Pi 5 s monitorem
+Lokální aplikace běží celá na tvém počítači a za běhu nepotřebuje internet ani grafickou kartu. Je dělaná pro Raspberry Pi 5 s monitorem
 a klávesnicí, funguje ale na každém 64bitovém Linuxu s desktopem. Stáhni
 [`Popletopedie-c2.zip`](https://github.com/senkyr/wikigpt/releases/download/wikigpt-c2/Popletopedie-c2.zip) (257 MB i s modelem) a pak:
 

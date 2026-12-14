@@ -3,8 +3,8 @@
 
 const MODEL_URL = 'https://senkyr.github.io/wikigpt/wikigpt-c2.json';
 // Log v Supabase (log.sql). Klíč je veřejný záměrně: databáze s ním dovolí jen vložit řádek, číst ne.
-const LOG_URL = '';
-const LOG_KEY = '';
+const LOG_URL = 'https://pjxuwgqscvhnxeunugqg.supabase.co';
+const LOG_KEY = 'sb_publishable_ZFtAhmiWECQ4usFSbR9_sg_n4D9dQIR';
 
 window.popletopedieOnline = (() => {
   const worker = new Worker('stroj.js', { type: 'module' });
