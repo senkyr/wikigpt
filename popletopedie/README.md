@@ -131,18 +131,16 @@ Všechno jde klávesnicí:
 |---|---|
 | psaní | začátek článku přímo do stránky (kurzor tam je hned po spuštění) |
 | **Enter** | stroj převezme hned |
-| **F2** | přepne režim převzetí (také přepínač nad článkem) |
-| **F9** | přepne světlý a tmavý režim (také tlačítko v pravém horním rohu) |
 | **Ctrl+S** | Ulož: dialog „Uložit jako“ (složka a jméno souboru; Enter potvrdí, Esc zruší) |
 | **Esc** | Nový: zastaví stroj, vyčistí stránku, dá se psát znovu (funguje, jakmile stroj začne psát) |
 
-Kdy se psaní ujme stroj, určuje přepínač:
+Kdy se psaní ujme stroj, určuje přepínač **Odpověď**:
 
 - **po pauze** (výchozí): stroj převezme, když člověk na 3 sekundy přestane psát a napsal aspoň
   dvě slova. Odpočet ukazuje tenký proužek na spodním okraji stránky. Enter převezme hned.
-- **čekat**: stroj převezme jen po stisku Enter.
+- **po Enteru**: stroj převezme jen po stisku Enter.
 
-Nad lištou je pět tlačítek s hotovými začátky („Karel IV. byl…“, „Sopka je…“ a další). Ukazují,
+Pod přepínačem je pět tlačítek s hotovými začátky („Karel IV. byl…“, „Sopka je…“ a další). Ukazují,
 co se od člověka čeká a v jakém stylu aplikace píše. Po stisku se začátek doplní a stroj hned
 píše, bez čekání a bez možnosti do začátku zasáhnout. Začátky jsou v `PRESETS` na začátku skriptu
 ve `web/index.html`.
@@ -152,9 +150,9 @@ poslední volbu. Stejně tak si pamatuje režim převzetí.
 
 Jakmile stroj převezme, psát už nejde, dokud se článek klávesou Esc nezahodí a nezačne nový.
 
-Tlačítka **Ulož** a **Nový** jsou v liště nad článkem vpravo. Lišta zůstává nahoře i u dlouhého
+Tlačítka **Nový** a **Ulož** jsou v liště nad článkem vlevo. Lišta zůstává nahoře i u dlouhého
 článku, a když stroj píše pod spodní okraj obrazovky, stránka se za ním posouvá. Nový se zpřístupní,
-jakmile stroj začne psát, Ulož až po dopsání. Vedle přepínače je nápověda, co jde udělat dál
+jakmile stroj začne psát, Ulož až po dopsání. Vedle tlačítek je nápověda, co jde udělat dál
 („Hotovo. Ctrl+S = uložit, Esc = nový článek“).
 
 **Jak dlouhý začátek psát:** stačí dvě tři slova, nejlépe nedokončená věta končící slovesem

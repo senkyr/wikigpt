@@ -38,10 +38,11 @@
                     color: var(--ink); font: italic 15px var(--serif); cursor: pointer; }
   .presets button:hover:not(:disabled) { border-color: var(--accent); }
 
-  /* výběr modelu (jen online verze, kde je modelů víc) */
-  .models { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
-  .models > span { color: var(--muted); font-size: 13px; }
-  .models .pills button:disabled { cursor: default; }
+  /* přepínače nad začátky: model (jen online verze, kde je modelů víc) a kdy odpoví stroj */
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 0 0 10px; }
+  .controls .group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .controls .label { color: var(--muted); font-size: 13px; }
+  .pills button:disabled { cursor: default; }
   #modelstate { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 
   main { max-width: 760px; margin: 0 auto; padding: 36px 20px 48px; }
@@ -49,10 +50,10 @@
   h1 .dash { color: var(--muted); font-weight: 400; }
   .tagline { color: var(--muted); margin: 6px 0 18px; font: italic 17px/1.4 var(--serif); }
 
-  /* lišta nad článkem: přepínač a nápověda vlevo, Ulož a Nový vpravo; zůstává vidět i při posunu */
+  /* lišta nad článkem: Nový a Ulož vlevo, za nimi nápověda; zůstává vidět i při posunu */
   .toolbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px;
              flex-wrap: wrap; padding: 10px 0; background: var(--bg); }
-  .actions { margin-left: auto; display: flex; gap: 8px; }
+  .actions { display: flex; gap: 8px; }
   .pills { display: inline-flex; padding: 3px; gap: 2px; background: var(--pill); border-radius: 999px; }
   .pills button { border: 0; border-radius: 999px; padding: 5px 14px; background: transparent; color: var(--muted);
                   font: 500 14px var(--sans); cursor: pointer; }
@@ -99,7 +100,7 @@
 </style>
 </head>
 <body>
-<button id="theme" type="button" title="Světlý / tmavý režim (F9)" aria-label="Přepnout světlý a tmavý režim">
+<button id="theme" type="button" title="Světlý / tmavý režim" aria-label="Přepnout světlý a tmavý režim">
   <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
   <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
 </button>
@@ -107,25 +108,29 @@
   <h1>Po<span class="dash">-</span>ple<span class="dash">-</span>to<span class="dash">-</span>pedie</h1>
   <p class="tagline">Encyklopedie, kterou píše popletený stroj. Zní to věrohodně, ale je to celé vymyšlené.</p>
 
-  <div class="models" id="modelrow" hidden>
-    <span>Model:</span>
-    <div class="pills" id="models" role="radiogroup" aria-label="Model, který píše články"></div>
-    <span id="modelstate"></span>
+  <div class="controls">
+    <div class="group" id="modelrow" hidden>
+      <span class="label">Model</span>
+      <div class="pills" id="models" role="radiogroup" aria-label="Model, který píše články"></div>
+      <span id="modelstate"></span>
+    </div>
+    <div class="group">
+      <span class="label">Odpověď</span>
+      <div class="pills" id="modes" role="radiogroup" aria-label="Kdy začne psát stroj">
+        <button type="button" role="radio" data-mode="pauza" aria-checked="true">po pauze</button>
+        <button type="button" role="radio" data-mode="enter" aria-checked="false">po Enteru</button>
+      </div>
+    </div>
   </div>
 
   <div class="presets" id="presets"><span>Zkuste třeba:</span></div>
 
   <div class="toolbar">
-    <div class="pills" id="modes" role="radiogroup" aria-label="Kdy začne psát stroj">
-      <button type="button" role="radio" data-mode="pauza" aria-checked="true">po pauze</button>
-      <button type="button" role="radio" data-mode="enter" aria-checked="false">čekat</button>
-    </div>
-    <kbd>F2</kbd>
-    <span id="hint"></span>
     <div class="actions">
-      <button class="ghost" id="save" type="button" disabled>Ulož <kbd>Ctrl+S</kbd></button>
       <button class="ghost" id="new" type="button" disabled>Nový <kbd>Esc</kbd></button>
+      <button class="ghost" id="save" type="button" disabled>Ulož <kbd>Ctrl+S</kbd></button>
     </div>
+    <span id="hint"></span>
   </div>
 
   <article id="article">
@@ -147,10 +152,10 @@ const PAUSE_MS = 3000;            // po pauze: stroj převezme po tolika ms bez 
 const MIN_WORDS = 2;              // …a jen když je napsáno aspoň tolik slov
 const HINTS = {
   pauza: 'Stroj převezme, když se na 3 s zastavíte. Enter hned.',
-  enter: 'Stroj převezme po stisku Enter.',
+  enter: 'Stroj převezme po stisku Enteru.',
 };
 
-// Hotové začátky: kliknutím se doplní a stroj hned píše
+// Hotové začátky: kliknutím se doplní a stroj hned píše. Model v online verzi může mít vlastní (presets).
 const PRESETS = ['Karel IV. byl', 'Sopka je', 'Knedlík je', 'Pražský orloj je', 'Kočka domácí je'];
 
 let mode = localStorage.getItem('popletopedie-rezim') === 'enter' ? 'enter' : 'pauza';
@@ -188,17 +193,22 @@ function setPhase(p, message) {
 }
 for (const b of document.querySelectorAll('#modes button')) b.onclick = () => { setMode(b.dataset.mode); focusWriting(); };
 
-for (const text of PRESETS) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = text + '…';
-  b.onclick = () => {
-    if (phase !== 'human') return;
-    $('prompt').value = text;
-    takeover();
-  };
-  $('presets').append(b);
+function showPresets() {
+  for (const b of $('presets').querySelectorAll('button')) b.remove();
+  for (const text of window.popletopedieOnline?.model.presets ?? PRESETS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text + '…';
+    b.disabled = phase !== 'human';
+    b.onclick = () => {
+      if (phase !== 'human') return;
+      $('prompt').value = text;
+      takeover();
+    };
+    $('presets').append(b);
+  }
 }
+showPresets();
 
 // ---------- výběr modelu (online verze nabízí víc modelů, lokální aplikace má jeden) ----------
 // Vybraný model se stahuje na pozadí hned; stav stahování je vidět vedle přepínače
@@ -210,6 +220,9 @@ function showModels() {
   $('modelstate').textContent = m.error ? 'model se nepodařilo stáhnout'
     : !m.done && m.percent !== null ? `stahuji ${m.percent} % z ${m.mb} MB` : '';
 }
+function selectModel(id) {
+  window.popletopedieOnline.select(id); showModels(); showPresets();
+}
 if (window.popletopedieOnline?.models.length > 1) {
   for (const m of window.popletopedieOnline.models) {
     const b = document.createElement('button');
@@ -218,7 +231,7 @@ if (window.popletopedieOnline?.models.length > 1) {
     b.dataset.model = m.id;
     b.textContent = m.name;
     b.title = `${m.id}, ${m.mb} MB`;
-    b.onclick = () => { window.popletopedieOnline.select(m.id); showModels(); focusWriting(); };
+    b.onclick = () => { selectModel(m.id); focusWriting(); };
     $('models').append(b);
   }
   $('modelrow').hidden = false;
@@ -256,7 +269,7 @@ function schedulePause() {
 $('prompt').addEventListener('input', () => { grow(); schedulePause(); });
 $('prompt').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); takeover(); return; }   // nový řádek v začátku článku není
-  if (!['Escape', 'F2', 'F9'].includes(e.key)) schedulePause();               // i šipky a mazání = člověk ještě píše
+  if (e.key !== 'Escape') schedulePause();               // i šipky a mazání = člověk ještě píše
 });
 
 // ---------- psaní stroje ----------
@@ -441,8 +454,6 @@ $('new').onclick = fresh;
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
   else if (e.key === 'Escape') { e.preventDefault(); if (!$('new').disabled) fresh(); }
-  else if (e.key === 'F9') { e.preventDefault(); toggleTheme(); }
-  else if (e.key === 'F2') { e.preventDefault(); setMode(mode === 'pauza' ? 'enter' : 'pauza'); focusWriting(); }
 });
 
 setPhase('human');

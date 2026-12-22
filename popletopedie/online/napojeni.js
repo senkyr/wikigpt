@@ -2,12 +2,16 @@
 // Do stránky ho vkládá sestav.mjs; web/index.html pozná online verzi podle window.popletopedieOnline.
 
 const MODEL_BASE = 'https://senkyr.github.io/wikigpt/';
-// Modely na výběr, první je výchozí. Popis se ukáže v patičce stránky.
+// Modely na výběr, první je výchozí. Popis se ukáže v patičce stránky, presets = vlastní hotové začátky
+// (jinak PRESETS ve web/index.html).
 const MODELS = [
   { id: 'wikigpt-c3', name: 'československý', mb: 86,
     about: 'Články píše malý jazykový model (86 milionů parametrů) natrénovaný na textech české a slovenské Wikipedie, '
       + 'Wikizdrojů (licence CC BY-SA 4.0) a stenozáznamů Federálního shromáždění. Češtinu i slovenštinu ovládá '
-      + 'a občas je smíchá, fakta, jména, data a čísla si ale vymýšlí.' },
+      + 'a občas je smíchá, fakta, jména, data a čísla si ale vymýšlí.',
+    // dvojice česky / slovensky, na šířku stránky přesně dva řádky (4 + 5); „Sopka je“ platí v obou jazycích
+    presets: ['Karel IV. byl', 'Mária Terézia bola', 'Knedlík je', 'Bryndzové halušky sú',
+              'Kočka domácí je', 'Medveď hnedý je', 'Pražský orloj je', 'Vysoké Tatry sú', 'Sopka je'] },
   { id: 'wikigpt-c2', name: 'český', mb: 70,
     about: 'Články píše malý jazykový model (69 milionů parametrů) natrénovaný na textech české Wikipedie '
       + 'a Wikizdrojů (licence CC BY-SA 4.0). Češtinu ovládá, fakta, jména, data a čísla si ale vymýšlí.' },

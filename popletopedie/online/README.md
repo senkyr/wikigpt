@@ -11,6 +11,9 @@ zapisují do databáze v Supabase.
 - **Dva modely na výběr** (od 23. 12. 2026): přepínač nad článkem nabízí *československý* `wikigpt-c3` (86M,
   výchozí) a *český* `wikigpt-c2` (69M). Seznam je `MODELS` v `napojeni.js`, popis modelu se ukáže v patičce.
   Lokální aplikace má jeden model a přepínač neukazuje. Volba se pamatuje v `localStorage`.
+  Československý model má vlastní hotové začátky: devět, česko-slovenské dvojice („Karel IV. byl“ / „Mária Terézia
+  bola“, „Knedlík je“ / „Bryndzové halušky sú“…), na šířku stránky přesně dva plné řádky. Slovenské začátky
+  jsou vyzkoušené, že je c3 dopíše slovensky („Bratislavský hrad je“ dopisoval česky, proto v seznamu není).
   c3 při českém začátku občas píše slovensky (asi každý desátý článek, u dvojznačných začátků jako
   „Sopka je“ častěji); kdo chce jen češtinu, přepne na c2.
 - **Model** počítá vlastní jádro `jadro.ts` (AssemblyScript → `jadro.wasm`, 13 kB, WASM SIMD) v jednom vlákně
