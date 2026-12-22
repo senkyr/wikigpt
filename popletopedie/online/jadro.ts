@@ -2,8 +2,8 @@
 // Překlad: npm run jadro (AssemblyScript → jadro.wasm). Řídí ho stroj.js.
 //
 // Váhy lineárních vrstev jsou int8 se škálou na řádek (výstupní neuron). Vstup každého součinu se
-// kvantizuje na 13 bitů (±4095), takže ztrácí jen zanedbatelně; součet řádku (nejvýš 1704 sloupců)
-// se do int32 vejde: 1704 × 127 × 4095 < 2^31. Rozměry modelu musí být násobky 8.
+// kvantizuje na 13 bitů (±4095), takže ztrácí jen zanedbatelně; součet řádku se do int32 vejde,
+// dokud má řádek nejvýš 4096 sloupců: 4096 × 127 × 4095 < 2^31 (c3 má nejvíc 1880, c4 by mělo 2048). Rozměry modelu musí být násobky 8.
 // Paměť rozvrhne init(); kam patří které váhy, řekne JavaScriptu adresa(vrstva, co).
 
 let D: i32, H: i32, HD: i32, FF: i32, L: i32, V: i32, CTX: i32;

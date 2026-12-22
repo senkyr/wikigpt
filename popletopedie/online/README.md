@@ -8,14 +8,25 @@ zapisují do databáze v Supabase.
 
 - **Stránka** je `../web/index.html`, společná s lokální aplikací. `sestav.mjs` k ní přidá `napojeni.js`
   a větu o ukládání do patičky. Co se změní tam, změní se při dalším nasazení i tady.
+- **Dva modely na výběr** (od 23. 12. 2026): přepínač nad článkem nabízí *československý* `wikigpt-c3` (86M,
+  výchozí) a *český* `wikigpt-c2` (69M). Seznam je `MODELS` v `napojeni.js`, popis modelu se ukáže v patičce.
+  Lokální aplikace má jeden model a přepínač neukazuje. Volba se pamatuje v `localStorage`.
+  c3 při českém začátku občas píše slovensky (asi každý desátý článek, u dvojznačných začátků jako
+  „Sopka je“ častěji); kdo chce jen češtinu, přepne na c2.
 - **Model** počítá vlastní jádro `jadro.ts` (AssemblyScript → `jadro.wasm`, 13 kB, WASM SIMD) v jednom vlákně
   ve Web Workeru. Váhy jsou int8 se škálou na řádek, vstupy součinů 13bitové. Změřeno 14. 12. 2026 na PC
   s Ryzenem 5 1600 (v Node): 74–81 tokenů/s; článek v prohlížeči trvá 2,4–3 s. ONNX Runtime Web dal na témže
   stroji v jednom vlákně 3,4 tokenu/s, proto vlastní jádro. Na mobilu zatím neměřeno.
-- **Kvalita:** 1,898 bitu na znak na 12 oknech Bílé velryby po 256 tokenech, model ve float32 má 1,891
-  a int8 v lokální aplikaci 1,989.
-- **Stahování:** 69,6 MB jednou, pak zůstanou v Cache API prohlížeče. Začne, až když člověk píše nebo klikne na
-  hotový začátek. Velikost a kontrolní součet se ověřují.
+- **Kvalita:** c2: 1,898 bitu na znak na 12 oknech Bílé velryby po 256 tokenech, model ve float32 má 1,891
+  a int8 v lokální aplikaci 1,989. c3 (23. 12., 2 okna po 512 tokenech z val sad, nat na token): Wikipedie
+  3,218 proti 3,187 ve float32, slovenská Wikipedie 3,050 / 3,015, stenozáznamy 2,638 / 2,617 (ztráta 0,8–1,2 %;
+  int8 v PyTorchi lokální aplikace ztrácí 3–5 %). V Node na reComputeru (Orin Nano, 1 vlákno) 29 tokenů/s.
+- **Stahování:** c3 86,0 MB, c2 69,6 MB, jednou, pak zůstanou v Cache API prohlížeče. Vybraný model se
+  začne stahovat na pozadí hned po načtení stránky, druhý hned po přepnutí; průběh je vidět vedle přepínače.
+  Kdo začne psát dřív, vidí v nápovědě jen zbytek stahování. S prohlížečem v režimu šetření dat
+  (`navigator.connection.saveData`) se stahuje, až když člověk začne psát. Velikost a kontrolní součet se ověřují.
+  Ve workeru (`stroj.js`) se modely stahují souběžně s psaním; v jádře je vždy jen ten, kterým se píše
+  (přepnutí na už stažený model = načtení z cache, zlomek sekundy).
 - **Pravidla článku** (losování, délka, konec věty) jsou v `model.js` přepsaná z `../popletopedie.py`.
   Při změně je uprav na obou místech.
 
@@ -33,16 +44,20 @@ Repo je připojené jako veřejná adresa, takže se po pushi **nenasazuje samo*
 Deploy latest commit. Váhy nejsou na Renderu záměrně, zdarma je tam jen 5 GB přenosu měsíčně.
 
 **Nový model:** `python prevod.py ../../models/<model> <složka>` (potřebuje `torch`, `tokenizers`, `numpy`),
-oba výstupní soubory dát do větve `gh-pages` a v `napojeni.js` změnit `MODEL_URL` a jméno modelu v logu.
-Jádro umí jen RMSNorm + SwiGLU + RoPE bez biasů, tedy c1 i c2.
+oba výstupní soubory dát do větve `gh-pages` a model přidat do `MODELS` v `napojeni.js` (id = jméno souborů,
+název na přepínači, velikost v MB, popis do patičky). Jádro umí jen RMSNorm + SwiGLU + RoPE bez biasů
+(c1, c2, c3) a rozměry musí být násobky 8.
 
 **Změna jádra:** `npm install && npm run jadro`, `jadro.wasm` se commituje. `npm install` pouštěj mimo OneDrive.
 
-**Zkoušení na počítači:** `node sestav.mjs` a pak jakýkoli statický server nad `dist/` (přes `file://` to nejde).
+**Zkoušení na počítači:** `MODEL_BASE=http://127.0.0.1:8765/vahy/ node sestav.mjs` a pak jakýkoli statický
+server nad `dist/` s modely ve `vahy/` (přes `file://` to nejde). Sestavení s `MODEL_BASE` do logu nezapisuje,
+zkušební články tak v databázi nekončí.
 
 ## Log
 
-Tabulka `clanky` v Supabase, založí ji `log.sql`: čas, začátek, dopsaný text, model, počet tokenů a sekund.
+Tabulka `clanky` v Supabase, založí ji `log.sql`: čas, začátek, dopsaný text, model (`wikigpt-c3` nebo
+`wikigpt-c2`), počet tokenů a sekund.
 Nic o návštěvníkovi. Přerušený článek se neukládá. Klíč v `napojeni.js` je veřejný záměrně, smí jen vložit řádek.
 Proti zaplnění je strop 5000 článků za 24 hodin. Čte se v administraci Supabase (Table Editor).
 

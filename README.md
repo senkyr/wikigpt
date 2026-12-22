@@ -13,8 +13,10 @@ Je to výzkumný a výukový projekt: ukazuje, co se dá natrénovat doma za noc
 K čemu je model, který si všechno vymýšlí? Může psát popletenou encyklopedii. Napíšeš začátek článku, třeba „Knedlík je“,
 a stroj ho sebejistě dopíše.
 
-**Vyzkoušej ji v prohlížeči: <https://popletopedie.onrender.com>** (poprvé stáhne 70 MB, model pak běží přímo u tebe;
-jak to funguje, popisuje [`popletopedie/online/`](popletopedie/online/)).
+**Vyzkoušej ji v prohlížeči: <https://popletopedie.onrender.com>** (poprvé stáhne 86 MB, model pak běží přímo u tebe;
+jak to funguje, popisuje [`popletopedie/online/`](popletopedie/online/)). Online píše výchozí *československý*
+model `wikigpt-c3`, který umí i slovensky, ale česky začatý článek občas dopíše slovensky; přepínač nabízí
+i čistě *český* `wikigpt-c2`.
 
 ![Popletopedie: článek, jehož začátek napsal člověk a zbytek model](popletopedie/ukazka.png)
 
@@ -47,6 +49,11 @@ Grafická karta není potřeba. Menší a rychlejší model (134 MB) zvolíš p�
 |---|---|---|---|---|
 | **`wikigpt-c2`** | 69,2M | 1 300M tokenů, 41 h | **1,127** | **1,696** |
 | `wikigpt-c1` | 33,4M | 700M tokenů, 12 h | 1,237 | 1,801 |
+| `wikigpt-c3`* | 85,5M | 1 650M tokenů, 62 h | 1,130 | 1,727 |
+
+\* Česko-slovenský model, zatím jen v Popletopedii online (int8). Učil se i na slovenské Wikipedii
+(slovenská Wikipedie test 1,125 bitu na znak) a stenozáznamech Federálního shromáždění 1969–1992,
+tokenizer má 20 000 částí slov. Na češtině je skoro stejně dobrý jako c2, na beletrii o 2 % horší.
 
 Čísla jsou **bity na znak** (BPC), méně je lépe. Pro srovnání: komprese `xz` potřebuje na stejný text z Wikipedie 2,79.
 Testovací články Wikipedie v tréninku nebyly. Bílá velryba také ne, měří, jak si model poradí s beletrií.

@@ -1,6 +1,7 @@
 // Sestaví statickou stránku do dist/: node sestav.mjs   (stačí Node, žádné balíčky)
 // Stránka je ../web/index.html, stejná jako v lokální aplikaci; přidá se jen napojeni.js a jiná patička.
-// Proměnná MODEL_URL přebije adresu modelu (zkoušení s vlastním souborem).
+// Proměnná MODEL_BASE přebije adresu složky s modely (zkoušení s vlastními soubory, končí lomítkem);
+// taková zkušební stránka do logu nezapisuje.
 
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +27,10 @@ page = replace(page, '</style>', '  footer p { margin: 8px 0 0; }\n  footer a { 
 writeFileSync(here('dist/index.html'), page);
 
 let online = readFileSync(here('napojeni.js'), 'utf8');
-if (process.env.MODEL_URL) online = online.replace(/const MODEL_URL = '.*?'/, `const MODEL_URL = '${process.env.MODEL_URL}'`);
+if (process.env.MODEL_BASE) {
+  online = replace(online, "const MODEL_BASE = 'https://senkyr.github.io/wikigpt/'", `const MODEL_BASE = '${process.env.MODEL_BASE}'`);
+  online = online.replace(/const LOG_URL = '.*?'/, "const LOG_URL = ''");
+}
 writeFileSync(here('dist/napojeni.js'), online);
 for (const f of ['stroj.js', 'model.js', 'jadro.wasm']) copyFileSync(here(f), here(`dist/${f}`));
 console.log('Hotovo: dist/');

@@ -38,6 +38,12 @@
                     color: var(--ink); font: italic 15px var(--serif); cursor: pointer; }
   .presets button:hover:not(:disabled) { border-color: var(--accent); }
 
+  /* výběr modelu (jen online verze, kde je modelů víc) */
+  .models { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+  .models > span { color: var(--muted); font-size: 13px; }
+  .models .pills button:disabled { cursor: default; }
+  #modelstate { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
   main { max-width: 760px; margin: 0 auto; padding: 36px 20px 48px; }
   h1 { font: 600 34px/1.1 var(--serif); margin: 0; letter-spacing: .01em; }
   h1 .dash { color: var(--muted); font-weight: 400; }
@@ -101,10 +107,16 @@
   <h1>Po<span class="dash">-</span>ple<span class="dash">-</span>to<span class="dash">-</span>pedie</h1>
   <p class="tagline">Encyklopedie, kterou píše popletený stroj. Zní to věrohodně, ale je to celé vymyšlené.</p>
 
+  <div class="models" id="modelrow" hidden>
+    <span>Model:</span>
+    <div class="pills" id="models" role="radiogroup" aria-label="Model, který píše články"></div>
+    <span id="modelstate"></span>
+  </div>
+
   <div class="presets" id="presets"><span>Zkuste třeba:</span></div>
 
   <div class="toolbar">
-    <div class="pills" role="radiogroup" aria-label="Kdy začne psát stroj">
+    <div class="pills" id="modes" role="radiogroup" aria-label="Kdy začne psát stroj">
       <button type="button" role="radio" data-mode="pauza" aria-checked="true">po pauze</button>
       <button type="button" role="radio" data-mode="enter" aria-checked="false">čekat</button>
     </div>
@@ -124,8 +136,8 @@
   </article>
 
   <footer>
-    Články píše malý jazykový model (69 milionů parametrů) natrénovaný na textech české Wikipedie
-    a Wikizdrojů (licence CC BY-SA 4.0). Češtinu ovládá, fakta, jména, data a čísla si ale vymýšlí.
+    <span id="about">Články píše malý jazykový model (69 milionů parametrů) natrénovaný na textech české Wikipedie
+    a Wikizdrojů (licence CC BY-SA 4.0). Češtinu ovládá, fakta, jména, data a čísla si ale vymýšlí.</span>
   </footer>
 </main>
 
@@ -153,7 +165,7 @@ addEventListener('keydown', e => { if (phase === 'machine' && ['PageUp', 'ArrowU
 function setMode(m) {
   mode = m;
   localStorage.setItem('popletopedie-rezim', m);
-  for (const b of document.querySelectorAll('.pills button')) b.setAttribute('aria-checked', b.dataset.mode === m);
+  for (const b of document.querySelectorAll('#modes button')) b.setAttribute('aria-checked', b.dataset.mode === m);
   if (phase === 'human') $('hint').textContent = HINTS[m];
   schedulePause();
 }
@@ -166,6 +178,7 @@ function setPhase(p, message) {
   $('prompt').hidden = p !== 'human';
   $('article').classList.toggle('writing', p === 'human');
   for (const b of $('presets').querySelectorAll('button')) b.disabled = p !== 'human';
+  for (const b of $('models').querySelectorAll('button')) b.disabled = p === 'machine';   // článek píše jeden model
   $('out').hidden = p === 'human';
   $('hint').textContent = message ?? {
     human: HINTS[mode],
@@ -173,7 +186,7 @@ function setPhase(p, message) {
     done: 'Hotovo. Ctrl+S = uložit, Esc = nový článek',
   }[p];
 }
-for (const b of document.querySelectorAll('.pills button')) b.onclick = () => { setMode(b.dataset.mode); focusWriting(); };
+for (const b of document.querySelectorAll('#modes button')) b.onclick = () => { setMode(b.dataset.mode); focusWriting(); };
 
 for (const text of PRESETS) {
   const b = document.createElement('button');
@@ -185,6 +198,32 @@ for (const text of PRESETS) {
     takeover();
   };
   $('presets').append(b);
+}
+
+// ---------- výběr modelu (online verze nabízí víc modelů, lokální aplikace má jeden) ----------
+// Vybraný model se stahuje na pozadí hned; stav stahování je vidět vedle přepínače
+function showModels() {
+  const online = window.popletopedieOnline;
+  for (const b of $('models').querySelectorAll('button')) b.setAttribute('aria-checked', b.dataset.model === online.model.id);
+  $('about').textContent = online.model.about;
+  const m = online.model;
+  $('modelstate').textContent = m.error ? 'model se nepodařilo stáhnout'
+    : !m.done && m.percent !== null ? `stahuji ${m.percent} % z ${m.mb} MB` : '';
+}
+if (window.popletopedieOnline?.models.length > 1) {
+  for (const m of window.popletopedieOnline.models) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.dataset.model = m.id;
+    b.textContent = m.name;
+    b.title = `${m.id}, ${m.mb} MB`;
+    b.onclick = () => { window.popletopedieOnline.select(m.id); showModels(); focusWriting(); };
+    $('models').append(b);
+  }
+  $('modelrow').hidden = false;
+  window.popletopedieOnline.onProgress(showModels);
+  showModels();
 }
 
 // ---------- světlý / tmavý režim ----------
