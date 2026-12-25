@@ -1,0 +1,32 @@
+{
+  "tokenizer": "hf_bpe_ws",
+  "vocab_size": 20000,
+  "context_length": 1024,
+  "batch_size": 8,
+  "dropout": 0.0,
+  "learning_rate": 0.001,
+  "warmup_frac": 0.02,
+  "min_lr_frac": 0.1,
+  "weight_decay": 0.1,
+  "wd_matrices_only": true,
+  "norm": "rmsnorm",
+  "mlp": "swiglu",
+  "pos": "rope",
+  "bias": false,
+  "corpus": {
+    "wiki": 0.545,
+    "wikizdroje": 0.125,
+    "skwiki": 0.25,
+    "fs": 0.08
+  },
+  "train_tokens": 1650000000,
+  "eval_every": 2000,
+  "eval_tokens": 1000000,
+  "select_on": "wiki_val",
+  "description": "Československý c3: 12×704 (85,5M) od nuly, společný tokenizer cssk 20 000, kontext 1024, 1,65 mld. tokenů; okna z 8 v průměru 4,36 wiki / 1 Wikizdroje / 2 slovenská Wikipedie / 0,64 stenozáznamy FS (průchody ~3,3× / 3,7× / 6,1× / 8,5×); LR 1e-3 podle sondy 13. 12. (7e-4 / 1e-3 / 1,5e-3 → wiki val 1,992 / 1,978 / 2,005)",
+  "model_layers": 12,
+  "model_dim": 704,
+  "model_heads": 11,
+  "model_ff_dim": 2816,
+  "tokens_name": "cssk"
+}

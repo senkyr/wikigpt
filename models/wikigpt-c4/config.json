@@ -1,0 +1,33 @@
+{
+  "tokenizer": "hf_bpe_ws",
+  "vocab_size": 20000,
+  "context_length": 1024,
+  "batch_size": 8,
+  "dropout": 0.0,
+  "learning_rate": 0.0007,
+  "warmup_frac": 0.02,
+  "min_lr_frac": 0.1,
+  "weight_decay": 0.1,
+  "wd_matrices_only": true,
+  "norm": "rmsnorm",
+  "mlp": "swiglu",
+  "pos": "rope",
+  "bias": false,
+  "corpus": {
+    "wiki": 0.545,
+    "wikizdroje": 0.125,
+    "skwiki": 0.25,
+    "fs": 0.08
+  },
+  "train_tokens": 1650000000,
+  "eval_every": 2000,
+  "eval_tokens": 1000000,
+  "select_on": "wiki_val",
+  "description": "c4 = c3 širší: 12×768 (100,3M), 12 hlav po 64, jinak vše jako c3 (tokenizer cssk 20 000, kontext 1024, batch 8, 1,65 mld. tokenů, stejné poměry zdrojů a průchody), aby srovnání 85M ↔ 100M záviselo jen na šířce. LR 7e-4 podle sondy (16M tokenů, wiki val: 5e-4 1,9982 / 7e-4 1,9721 / 1e-3 1,9850 / 1,5e-3 2,0261; u c3 vyhrálo 1e-3). grad_accum 1: krok s CUDA grafem se vejde (špička RAM 13,7 GB).",
+  "model_layers": 12,
+  "model_dim": 768,
+  "model_heads": 12,
+  "model_ff_dim": 3072,
+  "tokens_name": "cssk",
+  "grad_accum": 1
+}

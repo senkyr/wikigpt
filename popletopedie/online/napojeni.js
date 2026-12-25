@@ -5,8 +5,8 @@ const MODEL_BASE = 'https://senkyr.github.io/wikigpt/';
 // Modely na výběr, první je výchozí. Popis se ukáže v patičce stránky, presets = vlastní hotové začátky
 // (jinak PRESETS ve web/index.html).
 const MODELS = [
-  { id: 'wikigpt-c3', name: 'československý', mb: 86,
-    about: 'Články píše malý jazykový model (86 milionů parametrů) natrénovaný na textech české a slovenské Wikipedie, '
+  { id: 'wikigpt-c4', name: 'československý', mb: 101,
+    about: 'Články píše malý jazykový model (100 milionů parametrů) natrénovaný na textech české a slovenské Wikipedie, '
       + 'Wikizdrojů (licence CC BY-SA 4.0) a stenozáznamů Federálního shromáždění. Češtinu i slovenštinu ovládá '
       + 'a občas je smíchá, fakta, jména, data a čísla si ale vymýšlí.',
     // dvojice česky / slovensky, na šířku stránky přesně dva řádky (4 + 5); „Sopka je“ platí v obou jazycích
@@ -27,6 +27,8 @@ window.popletopedieOnline = (() => {
   for (const m of MODELS) Object.assign(m, { url: `${MODEL_BASE}${m.id}.json`, percent: null, done: false, error: null });
   const saved = MODELS.find(m => m.id === localStorage.getItem('popletopedie-model'));
   let current = saved ?? MODELS[0], lastId = 0, writtenBy = null;
+  // modely, které stránka už nenabízí (c3 po přechodu na c4), zbytečně zabírají místo v cache
+  worker.postMessage({ typ: 'uklid', ids: MODELS.map(m => m.id) });
 
   worker.onmessage = ({ data }) => {
     if (data.id !== undefined) { articles.get(data.id)?.(data); return; }

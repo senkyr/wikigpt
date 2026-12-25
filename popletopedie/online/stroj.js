@@ -1,6 +1,6 @@
 // Web Worker: stahuje modely (jednou, pak jsou v Cache API prohlížeče) a píše články mimo vlákno stránky.
 // Stahování běží na pozadí souběžně s psaním; v jádře je vždy jen jeden model (ten, kterým se zrovna píše).
-// Zprávy dovnitř: {typ: 'stahni', url} | {typ: 'napis', id, url, prompt} | {typ: 'stop', id}
+// Zprávy dovnitř: {typ: 'stahni', url} | {typ: 'napis', id, url, prompt} | {typ: 'stop', id} | {typ: 'uklid', ids}
 // Zprávy ven:     {typ: 'postup', url, podil} | {typ: 'stazeno', url} | {typ: 'chyba', url, zprava}
 //                 | {typ: 'udalost', id, ev} | {typ: 'konec', id} | {typ: 'chyba', id, zprava}
 
@@ -60,6 +60,17 @@ async function download(url) {
   return { meta, weightsUrl };
 }
 
+// Z cache pryč popisy a váhy modelů, které stránka už nenabízí (ids = jejich jména, soubory <id>.json
+// a <id>-int8.safetensors)
+async function cleanup(ids) {
+  const cache = await caches.open(CACHE).catch(() => null);
+  if (!cache) return;
+  for (const req of await cache.keys()) {
+    const file = new URL(req.url).pathname.split('/').pop();
+    if (!ids.some(id => file === `${id}.json` || file.startsWith(`${id}-`))) await cache.delete(req);
+  }
+}
+
 // Stažení spustí nejvýš jednou; po chybě jde zkusit znovu
 function start(url) {
   if (!downloads.has(url)) {
@@ -92,6 +103,7 @@ async function write({ id, url, prompt }) {
 
 onmessage = ({ data }) => {
   if (data.typ === 'stop') { stopped.add(data.id); return; }
+  if (data.typ === 'uklid') { cleanup(data.ids).catch(() => {}); return; }
   if (data.typ === 'stahni') {
     // vybraný model rovnou i načíst do jádra, ať první článek nečeká (jen když se zrovna nepíše)
     wanted = data.url;
