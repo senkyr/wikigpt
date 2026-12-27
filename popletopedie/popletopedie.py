@@ -60,6 +60,7 @@ MODEL_EXTRAS = {
                     'Pivo jest', 'Elektřina jest', 'Pražský orloj jest', 'Brambory jsou', 'Lékař jest'],
         'tidy': uklid_vystup},    # zbytky digitalizace pryč, jednoznačné dobové zkratky rozepsat
 }
+MODEL_EXTRAS['wikigpt-wintage3'] = MODEL_EXTRAS['wikigpt-wintage2']   # týž model, doučený na čistších datech
 SENTENCE_TAIL = re.compile(r'(\S*?)([.!?…])[“")\]]?$')
 SENTENCE_START = re.compile(r'^(\n|\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ„])')
 

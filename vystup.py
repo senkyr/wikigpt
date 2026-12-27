@@ -1,4 +1,4 @@
-"""Úprava textu modelu wikigpt-wintage2 (19. století) před zobrazením, jako v Popletopedii online:
+"""Úprava textu modelů wikigpt-wintage3 a wintage2 (19. století) před zobrazením, jako v Popletopedii online:
 zbytky digitalizace knih pryč (odstran_digitalizaci), jednoznačné dobové zkratky rozepsat (rozepis_vystup).
 
 Kopie části src/zkratky.py z repozitáře MiniGPT (tam jsou testy); JS kopie je v popletopedie/online/napojeni.js.

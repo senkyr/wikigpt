@@ -247,10 +247,10 @@ minimální délkou).
 **Výměna modelu:** `./start.sh --model <složka>`. Složka potřebuje `config.json`, `tokenizer.json`
 a `model.safetensors` (float32). V repozitáři tak jde spustit i menší model c1: `./start.sh --model ../models/wikigpt-c1`
 (váhy se při prvním spuštění stáhnou), nebo modely online verze: česko-slovenský c4 (`../models/wikigpt-c4`)
-a *19. století* (`../models/wikigpt-wintage2`). Server pozná model podle `model.sha256` a stránce pošle jeho
+a *19. století* (`../models/wikigpt-wintage3`, i starší `wikigpt-wintage2`). Server pozná model podle `model.sha256` a stránce pošle jeho
 popis do patičky a hotové začátky (`MODEL_EXTRAS` v `popletopedie.py`, stejné jako v online verzi). U modelu
 19. století text navíc upraví jako online verze (`../vystup.py`, v zipu vedle): smaže zbytky digitalizace
-(„Digitized by Google“) a rozepíše jednoznačné dobové zkratky. Modely c4 a wintage2 jsou větší a pomalejší
+(„Digitized by Google“) a rozepíše jednoznačné dobové zkratky. Modely c4 a wintage3 jsou větší a pomalejší
 než c2: na Jetsonu Orin NX v int8 asi 8 tokenů/s proti 23, článek za 20 s; na Pi 5 neměřeno.
 
 ## Licence a zdroje

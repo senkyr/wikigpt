@@ -15,7 +15,7 @@ const MODELS = [
   { id: 'wikigpt-c2', name: 'český', mb: 70,
     about: 'Články píše malý jazykový model (69 milionů parametrů) natrénovaný na textech české Wikipedie '
       + 'a Wikizdrojů (licence CC BY-SA 4.0). Češtinu ovládá, fakta, jména, data a čísla si ale vymýšlí.' },
-  { id: 'wikigpt-wintage2', name: '19. století', mb: 101,
+  { id: 'wikigpt-wintage3', name: '19. století', mb: 101,
     about: 'Články píše malý jazykový model (100 milionů parametrů), který se po Wikipedii doučil na českých knihách '
       + 'z 19. století (volná díla z datové sady Czech-PD) a na heslech Ottova slovníku naučného z Wikizdrojů. Píše '
       + 'dobovou češtinou („jest“, „kterýž“), zkratky rozepisuje jen jednoznačné. Fakta, jména, data a čísla si vymýšlí '

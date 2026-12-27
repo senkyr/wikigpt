@@ -16,7 +16,7 @@ a stroj ho sebejistě dopíše.
 **Vyzkoušej ji v prohlížeči: <https://popletopedie.onrender.com>** (poprvé stáhne 101 MB, model pak běží přímo u tebe;
 jak to funguje, popisuje [`popletopedie/online/`](popletopedie/online/)). Online píše výchozí *československý*
 model `wikigpt-c4`, který umí i slovensky, ale česky začatý článek občas dopíše slovensky; přepínač nabízí
-i čistě *český* `wikigpt-c2` a od 27. 12. 2026 *19. století* `wikigpt-wintage2`, který píše dobovou češtinou
+i čistě *český* `wikigpt-c2` a od 27. 12. 2026 *19. století* `wikigpt-wintage3`, který píše dobovou češtinou
 („Velocipéd jest přístroj vesměs vhodný…“).
 
 ![Popletopedie: článek, jehož začátek napsal člověk a zbytek model](popletopedie/ukazka.png)
@@ -44,7 +44,7 @@ python generate.py "Praha je" --tokens 300 --temperature 0.7 --top-p 0.9 --repet
 Váhy (277 MB) se při prvním spuštění stáhnou z [Releases](https://github.com/senkyr/wikigpt/releases) a ověří kontrolním součtem.
 Grafická karta není potřeba. Menší a rychlejší model (134 MB) zvolíš přes `--model wikigpt-c1`, česko-slovenský
 přes `--model wikigpt-c4` (401 MB) nebo `--model wikigpt-c3` (342 MB), dobovou češtinou 19. století
-přes `--model wikigpt-wintage2` (401 MB). Model na text navazuje, začni proto větou nebo jejím začátkem, ne otázkou.
+přes `--model wikigpt-wintage3` (401 MB). Model na text navazuje, začni proto větou nebo jejím začátkem, ne otázkou.
 Text modelu 19. století se upraví jako v Popletopedii online (`vystup.py`: zbytky digitalizace pryč, jednoznačné
 zkratky rozepsané) a vychází proto po odstavcích; `--raw` ukáže text modelu beze změny.
 
@@ -68,6 +68,11 @@ Ottova slovníku naučného a Vlastenského slovníku historického (zkratky v h
 knihách z 19. století má 1,497 bitu na znak (c4 1,721), moderní Wikipedii záměrně zapomíná (1,714).
 Píše jako heslo dobového slovníku, i s jeho zkratkami. Ve výstupu Popletopedie se rozepisuje jen pár jednoznačných dobových zkratek („hejtm.“, „r. 1848“) a mizí
 zbytky digitalizace, které model občas opíše z knih („Digitized by Google“).
+
+**`wikigpt-wintage3`** (od 27. 12. 2026 *19. století* v Popletopedii online) je wintage2 doučený 40M tokenů na týchž
+datech, z knih jsou ale navíc odstraněna razítka digitalizace, samotná čísla stran a opakovaná záhlaví. Razítko
+„Digitized by Google“ už skoro nenapíše (pravděpodobnost za koncem odstavce 4,6 · 10⁻⁴ → 7 · 10⁻¹³) a zkratek píše
+o něco méně; na knihách z 19. století je stejně dobrý (1,496), na heslech slovníků o 3 % horší.
 
 Čísla jsou **bity na znak** (BPC), méně je lépe. Pro srovnání: komprese `xz` potřebuje na stejný text z Wikipedie 2,79.
 Testovací články Wikipedie v tréninku nebyly. Bílá velryba také ne, měří, jak si model poradí s beletrií.

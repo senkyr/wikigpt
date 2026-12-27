@@ -2,7 +2,7 @@
 
     python generate.py "Praha je"
     python generate.py "Bylo jednou" --tokens 300 --temperature 0.7 --seed 1
-    python generate.py "Velocipéd jest" --model wikigpt-wintage2
+    python generate.py "Velocipéd jest" --model wikigpt-wintage3
 
 Váhy se při prvním spuštění stáhnou z GitHub Releases a ověří kontrolním součtem.
 Text modelu 19. století se upraví jako v Popletopedii online (vystup.py; --raw = bez úpravy).
@@ -23,7 +23,7 @@ from vystup import tidy_stream, uklid_vystup
 
 MODELS = Path(__file__).resolve().parent / 'models'
 RELEASES = 'https://github.com/senkyr/wikigpt/releases/download'
-TIDY = {'wikigpt-wintage2': uklid_vystup}    # úprava dopsaného textu (zbytky digitalizace, dobové zkratky)
+TIDY = {'wikigpt-wintage3': uklid_vystup, 'wikigpt-wintage2': uklid_vystup}    # úprava dopsaného textu (zbytky digitalizace, dobové zkratky)
 
 
 def get_weights(name):
@@ -60,7 +60,7 @@ def main():
     parser.add_argument('--repetition-penalty', type=float, default=1.0)
     parser.add_argument('--seed', type=int)
     parser.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
-    parser.add_argument('--raw', action='store_true', help='text modelu bez úpravy (u wikigpt-wintage2)')
+    parser.add_argument('--raw', action='store_true', help='text modelu bez úpravy (u modelů 19. století)')
     args = parser.parse_args()
     if not args.prompt:
         parser.error('prompt nesmí být prázdný')

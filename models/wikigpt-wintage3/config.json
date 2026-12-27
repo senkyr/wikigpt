@@ -1,0 +1,33 @@
+{
+  "tokenizer": "hf_bpe_ws",
+  "vocab_size": 20000,
+  "context_length": 1024,
+  "batch_size": 8,
+  "dropout": 0.0,
+  "learning_rate": 0.0001,
+  "warmup_frac": 0.05,
+  "min_lr_frac": 0.1,
+  "weight_decay": 0.1,
+  "wd_matrices_only": true,
+  "norm": "rmsnorm",
+  "mlp": "swiglu",
+  "pos": "rope",
+  "bias": false,
+  "corpus": {
+    "czpd": 0.375,
+    "czpdb": 0.25,
+    "slovniky": 0.375
+  },
+  "train_tokens": 40000000,
+  "eval_every": 500,
+  "eval_tokens": 1000000,
+  "select_on": "czpd_val",
+  "description": "WintagePedie 3 (27. 12. 2026): doučení wikigpt-wintage2 na Czech-PD bez zbytků digitalizace a stránek (prepare_wintage.uklid_dila: „Digitized by Google“ a spol., odstavce jen z čísel a značek, záhlaví s číslem stránky), aby je model přestal psát. 40M tokenů, okna czpd 3 / czpdb 2 / slovníky 3 z 8, LR 1e-4, výběr podle czpd_val.",
+  "model_layers": 12,
+  "model_dim": 768,
+  "model_heads": 12,
+  "model_ff_dim": 3072,
+  "tokens_name": "cssk",
+  "grad_accum": 1,
+  "init_from": "wikigpt-wintage2"
+}
