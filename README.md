@@ -63,7 +63,8 @@ než c2. Česky začatý článek občas dopíší slovensky; kdo chce jen češ
 z 19. století (volná díla z [Czech-PD](https://huggingface.co/datasets/PleIAs/Czech-PD), OCR očištěné) a hesel
 Ottova slovníku naučného a Vlastenského slovníku historického (zkratky v heslech rozepsány). Na testovacích
 knihách z 19. století má 1,497 bitu na znak (c4 1,721), moderní Wikipedii záměrně zapomíná (1,714).
-Ve výstupu Popletopedie se rozepisuje jen pár jednoznačných dobových zkratek („hejtm.“, „r. 1848“).
+Ve výstupu Popletopedie se rozepisuje jen pár jednoznačných dobových zkratek („hejtm.“, „r. 1848“) a mizí
+zbytky digitalizace, které model občas opíše z knih („Digitized by Google“).
 
 Čísla jsou **bity na znak** (BPC), méně je lépe. Pro srovnání: komprese `xz` potřebuje na stejný text z Wikipedie 2,79.
 Testovací články Wikipedie v tréninku nebyly. Bílá velryba také ne, měří, jak si model poradí s beletrií.

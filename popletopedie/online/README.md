@@ -18,9 +18,12 @@ zapisují do databáze v Supabase.
   Československý model při českém začátku občas píše slovensky (asi každý desátý článek, u dvojznačných začátků jako
   „Sopka je“ častěji); kdo chce jen češtinu, přepne na c2.
   *19. století* má devět začátků s „jest“ („Velocipéd jest“, „Pivo jest“…), které model drží v dobovém jazyce,
-  a `tidy` = `rozepisZkratky()`: rozepíše jen jednoznačné dobové zkratky (hejtm. → hejtmanství, 104 d. → 104 domů,
+  a `tidy`. Ten nejdřív smaže zbytky digitalizace, které model občas opíše z knih (`odstranDigitalizaci()`:
+  „Digitized by Google“ i se zkomoleninami OCR jako „VjOOQIC“, preambule Google Books, razítka knihoven, odkazy;
+  anglické citace zůstávají). Pak `rozepisZkratky()` rozepíše jen jednoznačné dobové zkratky (hejtm. → hejtmanství, 104 d. → 104 domů,
   v r. 1848 → v roce 1848, na př. → na příklad). Víceznačné („p.“ = pan i a podobně, „č.“, „sv.“, „a j.“ = a jiné
-  i a jinde) zůstávají. Je to kopie `rozepis_vystup()` ze `src/zkratky.py` repozitáře MiniGPT, kde má testy;
+  i a jinde) zůstávají. Obojí je kopie `odstran_digitalizaci()` a `rozepis_vystup()` ze `src/zkratky.py`
+  repozitáře MiniGPT, kde mají testy;
   měnit obě naráz. Stránka rozepisuje při každém vykreslení z nezměněného textu stroje, takže zkratka na konci
   rozepsaného úseku se opraví, jakmile model napíše další slovo.
 - **Model** počítá vlastní jádro `jadro.ts` (AssemblyScript → `jadro.wasm`, 13 kB, WASM SIMD) v jednom vlákně
@@ -71,7 +74,7 @@ zkušební články tak v databázi nekončí.
 ## Log
 
 Tabulka `clanky` v Supabase, založí ji `log.sql`: čas, začátek, dopsaný text, model (`wikigpt-c4`,
-do 25. 12. `wikigpt-c3`, `wikigpt-c2`, nebo `wikigpt-wintage2`; text po rozepsání zkratek, jak ho viděl návštěvník), počet tokenů a sekund.
+do 25. 12. `wikigpt-c3`, `wikigpt-c2`, nebo `wikigpt-wintage2`; text po úpravě `tidy`, jak ho viděl návštěvník), počet tokenů a sekund.
 Nic o návštěvníkovi. Přerušený článek se neukládá. Klíč v `napojeni.js` je veřejný záměrně, smí jen vložit řádek.
 Proti zaplnění je strop 5000 článků za 24 hodin. Čte se v administraci Supabase (Table Editor).
 

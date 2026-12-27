@@ -23,8 +23,35 @@ const MODELS = [
     // dobová slova („jest“) model drží v dobovém jazyce; na šířku stránky dva plné řádky jako u c4
     presets: ['Karel IV. byl', 'Kočka domácí jest', 'Velocipéd jest', 'Parní stroj jest', 'Pivo jest',
               'Elektřina jest', 'Pražský orloj jest', 'Brambory jsou', 'Lékař jest'],
-    tidy: text => rozepisZkratky(text) },
+    tidy: text => rozepisZkratky(odstranDigitalizaci(text)) },
 ];
+// Model 19. století občas opíše zbytky digitalizace knih Czech-PD: razítko „Digitized by Google“ (slovo Google
+// často zkomolené OCR: Googk, Googlí, VjOOQIC, CjOOQlC…), preambuli Google Books, razítka knihoven, odkazy.
+// Anglické citace k dobovému textu patří, mizí jen tyto vzory. Kopie odstran_digitalizaci() ze src/zkratky.py
+// v repozitáři MiniGPT (tam jsou testy): měnit obě naráz.
+const odstranDigitalizaci = (() => {
+  const OOQ = String.raw`[VCL][^\s\d]{0,3}OOQ(?: ?[IÍlL][CcÍ]|[^\s\d]{0,3})(?!\S)`;   // VjOOQIC, V:íOOQIC, LiOOQ IC
+  const GOOGLE = String.raw`(?:G(?:[oO0](?:[oO0Q][A-Za-zíÍ£]{0,4})?|c|\()?(?![A-Za-zÀ-ž])|${OOQ})`;  // Google, Googk, Gc
+  const SUM = [
+    String.raw`Digiti[a-z]{0,5}(?: *[bB]y(?:\s+the Internet(?: Archive)?(?: in \d{4})?(?: with funding from` +
+      String.raw`(?:\s+.*(?:Universit|Librar|Foundation|College|Institut|Council|Societ|Fund).*)?)?|\s*${GOOGLE})?)?`,
+    String.raw`(?<!\S)${OOQ}`,
+    String.raw`^[ \t]*${GOOGLE}[ \t]*$`,
+    String.raw`(?:https?\s?:\s?//|www\.|archive\.org|books\.\s?google)(?:\S|(?<=\.) (?=[a-z]+[./]))*`,
+    String.raw`^.*(?:Google Book|Google's|Google is proud|digital copy of a book|ublic domain|We also ask that you` +
+      String.raw`|Usage guidelines|Keep it legal|Maintain attribution|non-commercial|automated quer|Internet Archive` +
+      String.raw`|with funding from|University of .*Librar|UNIVERSITY OF|LIBRARY OF|UNIVERSITY LIBRAR|REMOVE CARDS` +
+      String.raw`|SLIPS FROM|FOUNDATION GRANT|MICROFILMED|Deacidified|Presented to the|urchased from).*$`,
+  ].map(vzor => new RegExp(vzor, 'gm'));
+  // smazané místo se nejdřív označí; na kraji řádku zmizí beze stopy, uprostřed z něj zbude jedna mezera
+  const UKLID = [[/^[ \t]*(?:\x00[ \t]*)+/gm, ''], [/(?:[ \t]*\x00)+[ \t]*$/gm, ''], [/(?:[ \t]*\x00)+[ \t]*/g, ' ']];
+  return text => {
+    for (const vzor of SUM) text = text.replace(vzor, '\x00');
+    for (const [vzor, nahrada] of UKLID) text = text.replace(vzor, nahrada);
+    return text;
+  };
+})();
+
 // Model 19. století píše dobové zkratky („hejtm. a okr. Roudnice; 104 d., 723 ob. č.“). Rozepisují se jen ty,
 // které mají jediný výklad a nemění se rodem; víceznačné („p.“ = pan i heslo, „č.“, „sv.“) zůstávají.
 // Kopie rozepis_vystup() ze src/zkratky.py v repozitáři MiniGPT (tam jsou testy): měnit obě naráz.
