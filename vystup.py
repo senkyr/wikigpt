@@ -88,11 +88,15 @@ def rozepis_vystup(text):
 # Zbytky digitalizace v knihách Czech-PD, které model občas opíše: razítko „Digitized by Google“ (slovo Google
 # často zkomolené OCR: Googk, Googlí, VjOOQIC, CjOOQlC…), preambule Google Books, razítka knihoven, odkazy.
 # Anglické citace („Lectures on the Science of Language“) k dobovému textu patří, mizí jen tyto vzory.
-OOQ = r'[VCL][^\s\d]{0,3}OOQ(?: ?[IÍlL][CcÍ]|[^\s\d]{0,3})(?!\S)'          # VjOOQIC, CjOOQlC, V:íOOQIC, LiOOQ IC, VjOOQ
-GOOGLE = rf'(?:G(?:[oO0](?:[oO0Q][A-Za-zíÍ£]{{0,4}})?|c|\()?(?![A-Za-zÀ-ž])|{OOQ})'   # Google, Googk, Googlí, Goo, Gc
+OOQ = r'[VCLi][^\s\d]{0,3}OOQ(?: ?[IÍlL][CcÍ]|[^\s\d]{0,3})(?!\S)'          # VjOOQIC, V:íOOQIC, LiOOQ IC, iOOQ IC
+GOOGLE = (rf'(?:{OOQ}|(?:G(?:[oO0](?:[oO0Q][A-Za-zíÍ£]{{0,4}})?|c|\()?'    # Google, Googk, Googlí, Goo, Gc
+          r'|[^\s\d]{0,3}[oO0]{2}[gGqQ][A-Za-zíÍ£]{0,3})(?![A-Za-zÀ-ž]))')   # /Google, Lioogle, v.ooQle
+ZKOMOLENE = r'\S*[a-záčďéěíňóřšťúůýž][A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]\S*(?: [A-ZÍ]{1,2}){0,2}(?!\S)'   # VjUUV IC, CjOOgle
 SUM = [
-    rf'Digiti[a-z]{{0,5}}(?: *[bB]y(?:\s+the Internet(?: Archive)?(?: in \d{{4}})?(?: with funding from'
-    rf'(?:\s+.*(?:Universit|Librar|Foundation|College|Institut|Council|Societ|Fund).*)?)?|\s*{GOOGLE})?)?',
+    # „Digitized by Google“, i „Digiti zed“, „'igitized“, „Dy“; za „by“ Google, zkomolené slovo, nebo Internet Archive
+    r'(?:Digiti ?[a-z]{0,5}|[^\sd]igitiz[a-z]{0,3})(?: *[bBD]y(?:\s+the Internet(?: Archive)?(?: in \d{4})?'
+    r'(?: with funding from(?:\s+.*(?:Universit|Librar|Foundation|College|Institut|Council|Societ|Fund).*)?)?'
+    rf'|\s*(?:{GOOGLE}|{ZKOMOLENE}))?)?',
     rf'(?<!\S){OOQ}',
     rf'^[ \t]*{GOOGLE}[ \t]*$',
     r'(?:https?\s?:\s?//|www\.|archive\.org|books\.\s?google)(?:\S|(?<=\.) (?=[a-z]+[./]))*',   # i „http: //books. google. com/“
@@ -102,6 +106,11 @@ SUM = [
     r'|SLIPS FROM|FOUNDATION GRANT|MICROFILMED|Deacidified|Presented to the|urchased from).*$',
 ]
 SUM_RE = [re.compile(v, re.M) for v in SUM]
+# Rychlé síto pro čištění dat (prepare_wintage): odstavec delší než 12 znaků bez žádného z těchto slov SUM nezmění
+PODEZRELE = re.compile(r'igiti|OOQ|[oO0]{2}[gGqQ]|https?\s?:|www\.|archive\.org|books\.|Google|ublic domain'
+                       r'|We also ask|Usage guidelines|Keep it legal|Maintain attribution|non-commercial|automated quer'
+                       r'|Internet Archive|with funding|University of|UNIVERSITY|LIBRAR|REMOVE CARDS|SLIPS FROM'
+                       r'|FOUNDATION|MICROFILMED|Deacidified|Presented to|urchased from')
 ZNACKA = '\x00'
 UKLID_SUMU = [(re.compile(r'^[ \t]*(?:\x00[ \t]*)+', re.M), ''),          # smazané na kraji řádku beze stopy
               (re.compile(r'(?:[ \t]*\x00)+[ \t]*$', re.M), ''),

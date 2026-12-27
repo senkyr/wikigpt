@@ -30,11 +30,15 @@ const MODELS = [
 // Anglické citace k dobovému textu patří, mizí jen tyto vzory. Kopie odstran_digitalizaci() ze src/zkratky.py
 // v repozitáři MiniGPT (tam jsou testy): měnit obě naráz.
 const odstranDigitalizaci = (() => {
-  const OOQ = String.raw`[VCL][^\s\d]{0,3}OOQ(?: ?[IÍlL][CcÍ]|[^\s\d]{0,3})(?!\S)`;   // VjOOQIC, V:íOOQIC, LiOOQ IC
-  const GOOGLE = String.raw`(?:G(?:[oO0](?:[oO0Q][A-Za-zíÍ£]{0,4})?|c|\()?(?![A-Za-zÀ-ž])|${OOQ})`;  // Google, Googk, Gc
+  const OOQ = String.raw`[VCLi][^\s\d]{0,3}OOQ(?: ?[IÍlL][CcÍ]|[^\s\d]{0,3})(?!\S)`;   // VjOOQIC, V:íOOQIC, LiOOQ IC
+  const GOOGLE = String.raw`(?:${OOQ}|(?:G(?:[oO0](?:[oO0Q][A-Za-zíÍ£]{0,4})?|c|\()?` +       // Google, Googk, Gc
+    String.raw`|[^\s\d]{0,3}[oO0]{2}[gGqQ][A-Za-zíÍ£]{0,3})(?![A-Za-zÀ-ž]))`;                 // /Google, Lioogle
+  const ZKOMOLENE = String.raw`\S*[a-záčďéěíňóřšťúůýž][A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]\S*(?: [A-ZÍ]{1,2}){0,2}(?!\S)`;  // VjUUV IC
   const SUM = [
-    String.raw`Digiti[a-z]{0,5}(?: *[bB]y(?:\s+the Internet(?: Archive)?(?: in \d{4})?(?: with funding from` +
-      String.raw`(?:\s+.*(?:Universit|Librar|Foundation|College|Institut|Council|Societ|Fund).*)?)?|\s*${GOOGLE})?)?`,
+    // „Digitized by Google“, i „Digiti zed“, „'igitized“, „Dy“; za „by“ Google, zkomolené slovo, nebo Internet Archive
+    String.raw`(?:Digiti ?[a-z]{0,5}|[^\sd]igitiz[a-z]{0,3})(?: *[bBD]y(?:\s+the Internet(?: Archive)?(?: in \d{4})?` +
+      String.raw`(?: with funding from(?:\s+.*(?:Universit|Librar|Foundation|College|Institut|Council|Societ|Fund).*)?)?` +
+      String.raw`|\s*(?:${GOOGLE}|${ZKOMOLENE}))?)?`,
     String.raw`(?<!\S)${OOQ}`,
     String.raw`^[ \t]*${GOOGLE}[ \t]*$`,
     String.raw`(?:https?\s?:\s?//|www\.|archive\.org|books\.\s?google)(?:\S|(?<=\.) (?=[a-z]+[./]))*`,
