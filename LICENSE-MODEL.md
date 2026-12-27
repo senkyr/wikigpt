@@ -19,7 +19,8 @@ Autor modelů: Jakub Šenkýř, 2026.
   z datové sady [PleIAs/Czech-PD](https://huggingface.co/datasets/PleIAs/Czech-PD) (volná díla, text z OCR
   digitalizovaných tisků; vybrána díla psaná novějším pravopisem, očištěná od čísel stran, záhlaví a poznámek)
   a na heslech Ottova slovníku naučného a Vlastenského slovníku historického z českých Wikizdrojů (volná díla,
-  zkratky v heslech rozepsány). Tokenizer je stejný jako u `wikigpt-c4`.
+  zkratky v heslech rozepsány). Tokenizer je stejný jako u `wikigpt-c4`. Model `wikigpt-wintage3` je `wikigpt-wintage2`
+  doučený na týchž datech, z knih Czech-PD navíc odstraněna razítka digitalizace a samotná čísla stran.
 - Tokenizer modelů `wikigpt-c3` a `wikigpt-c4` (20 000 částí slov) byl sestaven z výběru textů české i slovenské Wikipedie,
   Wikizdrojů a stenozáznamů.
 - Tokenizer modelů `wikigpt-c1` a `wikigpt-c2` (16 000 částí slov) byl sestaven z výběru těchto textů a také z textu knihy Herman Melville:
