@@ -8,14 +8,21 @@ zapisují do databáze v Supabase.
 
 - **Stránka** je `../web/index.html`, společná s lokální aplikací. `sestav.mjs` k ní přidá `napojeni.js`
   a větu o ukládání do patičky. Co se změní tam, změní se při dalším nasazení i tady.
-- **Dva modely na výběr** (od 23. 12. 2026): přepínač nad článkem nabízí *československý* `wikigpt-c4` (100M,
-  výchozí; do 25. 12. to byl `wikigpt-c3`, 86M) a *český* `wikigpt-c2` (69M). Seznam je `MODELS` v `napojeni.js`, popis modelu se ukáže v patičce.
+- **Tři modely na výběr** (od 23. 12. 2026, třetí od 27. 12.): přepínač nad článkem nabízí *československý* `wikigpt-c4` (100M,
+  výchozí; do 25. 12. to byl `wikigpt-c3`, 86M), *český* `wikigpt-c2` (69M) a *19. století* `wikigpt-wintage2`
+  (c4 doučený na češtině 19. století, WintagePedie). Seznam je `MODELS` v `napojeni.js`, popis modelu se ukáže v patičce.
   Lokální aplikace má jeden model a přepínač neukazuje. Volba se pamatuje v `localStorage`.
   Československý model má vlastní hotové začátky: devět, česko-slovenské dvojice („Karel IV. byl“ / „Mária Terézia
   bola“, „Knedlík je“ / „Bryndzové halušky sú“…), na šířku stránky přesně dva plné řádky. Slovenské začátky
   jsou vyzkoušené, že je c3 i c4 dopíší slovensky („Bratislavský hrad je“ dopisoval c3 česky, proto v seznamu není).
   Československý model při českém začátku občas píše slovensky (asi každý desátý článek, u dvojznačných začátků jako
   „Sopka je“ častěji); kdo chce jen češtinu, přepne na c2.
+  *19. století* má devět začátků s „jest“ („Velocipéd jest“, „Pivo jest“…), které model drží v dobovém jazyce,
+  a `tidy` = `rozepisZkratky()`: rozepíše jen jednoznačné dobové zkratky (hejtm. → hejtmanství, 104 d. → 104 domů,
+  v r. 1848 → v roce 1848, na př. → na příklad). Víceznačné („p.“ = pan i a podobně, „č.“, „sv.“, „a j.“ = a jiné
+  i a jinde) zůstávají. Je to kopie `rozepis_vystup()` ze `src/zkratky.py` repozitáře MiniGPT, kde má testy;
+  měnit obě naráz. Stránka rozepisuje při každém vykreslení z nezměněného textu stroje, takže zkratka na konci
+  rozepsaného úseku se opraví, jakmile model napíše další slovo.
 - **Model** počítá vlastní jádro `jadro.ts` (AssemblyScript → `jadro.wasm`, 13 kB, WASM SIMD) v jednom vlákně
   ve Web Workeru. Váhy jsou int8 se škálou na řádek, vstupy součinů 13bitové. Změřeno 14. 12. 2026 na PC
   s Ryzenem 5 1600 (v Node): 74–81 tokenů/s; článek v prohlížeči trvá 2,4–3 s. ONNX Runtime Web dal na témže
@@ -26,7 +33,8 @@ zapisují do databáze v Supabase.
   int8 v PyTorchi lokální aplikace ztrácí 3–5 %). V Node na reComputeru (Orin Nano, 1 vlákno) 29 tokenů/s.
   c4 (25. 12., prvních 1 000 tokenů testových sad): Wikipedie 3,226 proti 3,181 ve float32, slovenská Wikipedie
   2,477 / 2,458, stenozáznamy 2,285 / 2,258 (ztráta 0,7–1,4 %), na reComputeru 24 tokenů/s.
-- **Stahování:** c4 100,8 MB, c2 69,6 MB, jednou, pak zůstanou v Cache API prohlížeče. Vybraný model se
+  wintage2 (27. 12., prvních 1 000 tokenů testu Czech-PD): 3,968 proti 3,939 ve float32 (0,7 %), 24 tokenů/s.
+- **Stahování:** c4 100,8 MB, wintage2 100,8 MB, c2 69,6 MB, jednou, pak zůstanou v Cache API prohlížeče. Vybraný model se
   začne stahovat na pozadí hned po načtení stránky, druhý hned po přepnutí; průběh je vidět vedle přepínače.
   Kdo začne psát dřív, vidí v nápovědě jen zbytek stahování. S prohlížečem v režimu šetření dat
   (`navigator.connection.saveData`) se stahuje, až když člověk začne psát. Velikost a kontrolní součet se ověřují.
@@ -52,7 +60,7 @@ Deploy latest commit. Váhy nejsou na Renderu záměrně, zdarma je tam jen 5 GB
 **Nový model:** `python prevod.py ../../models/<model> <složka>` (potřebuje `torch`, `tokenizers`, `numpy`),
 oba výstupní soubory dát do větve `gh-pages` a model přidat do `MODELS` v `napojeni.js` (id = jméno souborů,
 název na přepínači, velikost v MB, popis do patičky). Jádro umí jen RMSNorm + SwiGLU + RoPE bez biasů
-(c1 až c4) a rozměry musí být násobky 8.
+(c1 až c4, wintage2) a rozměry musí být násobky 8.
 
 **Změna jádra:** `npm install && npm run jadro`, `jadro.wasm` se commituje. `npm install` pouštěj mimo OneDrive.
 
@@ -63,7 +71,7 @@ zkušební články tak v databázi nekončí.
 ## Log
 
 Tabulka `clanky` v Supabase, založí ji `log.sql`: čas, začátek, dopsaný text, model (`wikigpt-c4`,
-do 25. 12. `wikigpt-c3`, nebo `wikigpt-c2`), počet tokenů a sekund.
+do 25. 12. `wikigpt-c3`, `wikigpt-c2`, nebo `wikigpt-wintage2`; text po rozepsání zkratek, jak ho viděl návštěvník), počet tokenů a sekund.
 Nic o návštěvníkovi. Přerušený článek se neukládá. Klíč v `napojeni.js` je veřejný záměrně, smí jen vložit řádek.
 Proti zaplnění je strop 5000 článků za 24 hodin. Čte se v administraci Supabase (Table Editor).
 

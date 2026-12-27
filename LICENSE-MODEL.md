@@ -15,6 +15,11 @@ Autor modelů: Jakub Šenkýř, 2026.
   přispěvatelé [slovenské Wikipedie](https://sk.wikipedia.org)) a na stenozáznamech schůzí Federálního shromáždění
   1969–1992 ze [Společné česko-slovenské digitální parlamentní knihovny](https://www.psp.cz/eknih/)
   (sněmovní publikace, úřední dílo podle § 3 autorského zákona).
+- Model `wikigpt-wintage2` (Popletopedie „19. století“) je `wikigpt-c4` doučený na českých knihách z 19. století
+  z datové sady [PleIAs/Czech-PD](https://huggingface.co/datasets/PleIAs/Czech-PD) (volná díla, text z OCR
+  digitalizovaných tisků; vybrána díla psaná novějším pravopisem, očištěná od čísel stran, záhlaví a poznámek)
+  a na heslech Ottova slovníku naučného a Vlastenského slovníku historického z českých Wikizdrojů (volná díla,
+  zkratky v heslech rozepsány). Tokenizer je stejný jako u `wikigpt-c4`.
 - Tokenizer modelů `wikigpt-c3` a `wikigpt-c4` (20 000 částí slov) byl sestaven z výběru textů české i slovenské Wikipedie,
   Wikizdrojů a stenozáznamů.
 - Tokenizer modelů `wikigpt-c1` a `wikigpt-c2` (16 000 částí slov) byl sestaven z výběru těchto textů a také z textu knihy Herman Melville:

@@ -16,7 +16,8 @@ a stroj ho sebejistě dopíše.
 **Vyzkoušej ji v prohlížeči: <https://popletopedie.onrender.com>** (poprvé stáhne 101 MB, model pak běží přímo u tebe;
 jak to funguje, popisuje [`popletopedie/online/`](popletopedie/online/)). Online píše výchozí *československý*
 model `wikigpt-c4`, který umí i slovensky, ale česky začatý článek občas dopíše slovensky; přepínač nabízí
-i čistě *český* `wikigpt-c2`.
+i čistě *český* `wikigpt-c2` a od 27. 12. 2026 *19. století* `wikigpt-wintage2`, který píše dobovou češtinou
+(„Velocipéd jest přístroj vesměs vhodný…“).
 
 ![Popletopedie: článek, jehož začátek napsal člověk a zbytek model](popletopedie/ukazka.png)
 
@@ -57,6 +58,12 @@ přes `--model wikigpt-c4` (401 MB) nebo `--model wikigpt-c3` (342 MB). Model na
 na znak) a stenozáznamech Federálního shromáždění 1969–1992, tokenizer má 20 000 částí slov. c4 je c3 širší
 (12 × 768 místo 12 × 704) a jinak stejný: na české Wikipedii je nejlepší ze všech, na beletrii o 0,7 % horší
 než c2. Česky začatý článek občas dopíší slovensky; kdo chce jen češtinu, zůstane u výchozího c2.
+
+**`wikigpt-wintage2`** (WintagePedie, jen v Popletopedii online) je c4 doučený na 230M tokenech českých knih
+z 19. století (volná díla z [Czech-PD](https://huggingface.co/datasets/PleIAs/Czech-PD), OCR očištěné) a hesel
+Ottova slovníku naučného a Vlastenského slovníku historického (zkratky v heslech rozepsány). Na testovacích
+knihách z 19. století má 1,497 bitu na znak (c4 1,721), moderní Wikipedii záměrně zapomíná (1,714).
+Ve výstupu Popletopedie se rozepisuje jen pár jednoznačných dobových zkratek („hejtm.“, „r. 1848“).
 
 Čísla jsou **bity na znak** (BPC), méně je lépe. Pro srovnání: komprese `xz` potřebuje na stejný text z Wikipedie 2,79.
 Testovací články Wikipedie v tréninku nebyly. Bílá velryba také ne, měří, jak si model poradí s beletrií.

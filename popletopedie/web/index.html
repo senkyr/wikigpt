@@ -161,6 +161,7 @@ const PRESETS = ['Karel IV. byl', 'Sopka je', 'Knedlík je', 'Pražský orloj je
 let mode = localStorage.getItem('popletopedie-rezim') === 'enter' ? 'enter' : 'pauza';
 let phase = 'human';              // human = píše člověk, machine = píše stroj, done = hotovo (psát nejde)
 let doc = { prompt: '', text: '' };
+let tidy = text => text;         // úprava textu stroje před zobrazením (online model 19. století rozepisuje zkratky)
 let controller = null, pauseTimer = null;
 let followScroll = true;          // posouvat stránku za psaním stroje; vypne se, když člověk roluje nahoru
 addEventListener('wheel', e => { if (phase === 'machine') followScroll = e.deltaY > 0 && followScroll; });
@@ -276,7 +277,7 @@ $('prompt').addEventListener('keydown', e => {
 function render(streaming) {
   const out = $('out');
   out.replaceChildren();
-  const full = doc.prompt + doc.text;
+  const full = doc.prompt + tidy(doc.text);
   const paras = full.split('\n');
   let pos = 0;
   paras.forEach((para, i) => {
@@ -345,6 +346,7 @@ async function takeover() {
   if (phase !== 'human' || !prompt.trim()) return;
   stopPause();
   doc = { prompt: prompt.trim(), text: '' };
+  tidy = window.popletopedieOnline?.model.tidy ?? (text => text);
   followScroll = true;
   setPhase('machine');
   render(true);
@@ -360,7 +362,8 @@ async function takeover() {
       else if (ev.done) done = ev;
       render(true);
     }
-    doc.text = finish(doc.text);
+    doc.text = finish(tidy(doc.text));
+    tidy = text => text;
     render(false);
     setPhase('done', done ? `Hotovo za ${done.seconds} s. Ctrl+S = uložit, Esc = nový článek` : undefined);
     online?.log(doc, done);
@@ -369,7 +372,7 @@ async function takeover() {
     if (!doc.text) {                                      // stroj nezačal: vrátit člověku jeho text
       setPhase('human', 'Chyba: ' + e.message); focusWriting();
     } else {
-      doc.text = finish(doc.text); render(false); setPhase('done', 'Chyba: ' + e.message);
+      doc.text = finish(tidy(doc.text)); tidy = text => text; render(false); setPhase('done', 'Chyba: ' + e.message);
     }
   } finally {
     if (controller === mine) controller = null;

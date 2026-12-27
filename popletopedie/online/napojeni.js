@@ -3,7 +3,7 @@
 
 const MODEL_BASE = 'https://senkyr.github.io/wikigpt/';
 // Modely na výběr, první je výchozí. Popis se ukáže v patičce stránky, presets = vlastní hotové začátky
-// (jinak PRESETS ve web/index.html).
+// (jinak PRESETS ve web/index.html), tidy = úprava dopsaného textu před zobrazením.
 const MODELS = [
   { id: 'wikigpt-c4', name: 'československý', mb: 101,
     about: 'Články píše malý jazykový model (100 milionů parametrů) natrénovaný na textech české a slovenské Wikipedie, '
@@ -15,7 +15,81 @@ const MODELS = [
   { id: 'wikigpt-c2', name: 'český', mb: 70,
     about: 'Články píše malý jazykový model (69 milionů parametrů) natrénovaný na textech české Wikipedie '
       + 'a Wikizdrojů (licence CC BY-SA 4.0). Češtinu ovládá, fakta, jména, data a čísla si ale vymýšlí.' },
+  { id: 'wikigpt-wintage2', name: '19. století', mb: 101,
+    about: 'Články píše malý jazykový model (100 milionů parametrů), který se po Wikipedii doučil na českých knihách '
+      + 'z 19. století (volná díla z datové sady Czech-PD) a na heslech Ottova slovníku naučného z Wikizdrojů. Píše '
+      + 'dobovou češtinou („jest“, „kterýž“), zkratky rozepisuje jen jednoznačné. Fakta, jména, data a čísla si vymýšlí '
+      + 'a občas mu proklouzne chyba z digitalizace starých tisků.',
+    // dobová slova („jest“) model drží v dobovém jazyce; na šířku stránky dva plné řádky jako u c4
+    presets: ['Karel IV. byl', 'Kočka domácí jest', 'Velocipéd jest', 'Parní stroj jest', 'Pivo jest',
+              'Elektřina jest', 'Pražský orloj jest', 'Brambory jsou', 'Lékař jest'],
+    tidy: text => rozepisZkratky(text) },
 ];
+// Model 19. století píše dobové zkratky („hejtm. a okr. Roudnice; 104 d., 723 ob. č.“). Rozepisují se jen ty,
+// které mají jediný výklad a nemění se rodem; víceznačné („p.“ = pan i heslo, „č.“, „sv.“) zůstávají.
+// Kopie rozepis_vystup() ze src/zkratky.py v repozitáři MiniGPT (tam jsou testy): měnit obě naráz.
+const rozepisZkratky = (() => {
+  const PRED = '(?<![A-Za-zÀ-ž0-9.])', ZA = '(?=[\\s,;:)]|$)', VELKA = 'A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ';
+  const pocet = (cislo, jeden, dva, pet) => {
+    const n = Number(cislo.replaceAll(' ', ''));
+    return n === 1 ? jeden : n >= 2 && n <= 4 ? dva : pet;
+  };
+  const rok = (predlozka, r) => {
+    if (predlozka?.toLowerCase() === 'za') return `${predlozka} ${r}. `;
+    const slovo = { v: 'roce', ve: 'roce', po: 'roce', o: 'roce', 'před': 'rokem' }[predlozka?.toLowerCase()] ?? 'roku';
+    return (predlozka ? predlozka + ' ' : '') + (r === 'r' ? slovo : slovo[0].toUpperCase() + slovo.slice(1)) + ' ';
+  };
+  const MESICE = { led: 'ledna', 'ún': 'února', 'bř': 'března', dub: 'dubna', 'květ': 'května', 'čer': 'června',
+    'červ': 'června', 'čec': 'července', 'čerc': 'července', srp: 'srpna', 'zář': 'září', 'říj': 'října',
+    list: 'listopadu', pros: 'prosince' };
+  const PRAVIDLA = [   // [vzor, náhrada, končí-li výraz větu]; pořadí platí
+    [`${PRED}t\\. j\\.${ZA}`, 'to jest', false],
+    [`${PRED}na př\\.${ZA}`, 'na příklad', false],
+    [`${PRED}a pod\\.${ZA}`, 'a podobně', true],
+    [`${PRED}a p\\.(?=[,;:)]|\\s*$)`, 'a podobně', true],   // jen na konci výčtu: „a p. kaplan“ = pan
+    [`${PRED}v\\. t\\.${ZA}`, 'viz tamtéž', true],
+    [`${PRED}př\\. Kr\\.${ZA}`, 'před Kristem', true],
+    [`${PRED}po Kr\\.${ZA}`, 'po Kristu', true],
+    [`${PRED}kraj\\. m\\.${ZA}`, 'krajské město', false],
+    [`${PRED}(\\d[\\d ]*) d\\.(?=,? \\d)`, m => `${m[1]} ${pocet(m[1], 'dům', 'domy', 'domů')}`, true],
+    [`${PRED}(\\d[\\d ]*) (?:ob|obyv)\\. č\\.${ZA}`,
+      m => `${m[1]} ${pocet(m[1], 'obyvatel český', 'obyvatelé čeští', 'obyvatel českých')}`, true],
+    [`${PRED}(\\d[\\d ]*) (?:ob|obyv)\\.${ZA}`, m => `${m[1]} ${pocet(m[1], 'obyvatel', 'obyvatelé', 'obyvatel')}`, true],
+    [`((?:český|čeští|českých),? )(\\d[\\d ]*) n\\.${ZA}`,
+      m => pocet(m[2], 1, 1, 0) ? m[0] : `${m[1]}${m[2]} německých`, true],
+    [`${PRED}(\\d)tř\\.${ZA}`, m => `${m[1]}třídní`, false],
+    // „r. 1848“: pád podle předložky („v roce“, „před rokem“, „od roku“); „za r.“ zůstává
+    [`${PRED}(?:([vV]e?|[pP]o|[oO]|[pP]řed|[zZ]a) )?([rR])\\. (?=1\\d\\d\\d(?![0-9]))`, m => rok(m[1], m[2]), false],
+    [`(\\d\\. )(led|ún|bř|dub|květ|čer|červ|čec|čerc|srp|zář|říj|list|pros)\\.${ZA}`, m => m[1] + MESICE[m[2]], true],
+    [`${PRED}(?:hejtm|hejt)\\.${ZA}`, 'hejtmanství', false],
+    [`${PRED}okr\\.${ZA}`, 'okresu', false],
+    [`${PRED}pš\\.${ZA}`, 'pošta', false],
+    [`${PRED}far\\.${ZA}`, 'farní', false],
+    [`${PRED}fil\\.${ZA}`, 'filiální', false],
+    [`${PRED}šk\\.${ZA}`, 'škola', true],
+    [`${PRED}obyv\\.${ZA}`, 'obyvatel', true],
+    [`${PRED}stol\\.${ZA}`, 'století', true],
+    [`${PRED}vyobr\\.${ZA}`, 'vyobrazení', true],
+    [`${PRED}srv\\.${ZA}`, 'srovnej', false],
+    [`${PRED}Srv\\.${ZA}`, 'Srovnej', false],
+  ].map(([vzor, nahrada, konci]) => [new RegExp(vzor, 'g'), nahrada, konci]);
+  const DALSI_VETA = new RegExp(`^\\s+[${VELKA}„]`);
+  // Tečka zkratky na konci věty zůstane, když výraz větu běžně končí („v XV. století. Ves…“) nebo text
+  // končí; před jménem („okr. Roudnice“) zmizí.
+  return text => {
+    for (const [vzor, nahrada, konci] of PRAVIDLA) {
+      text = text.replace(vzor, (...a) => {
+        const i = a.findIndex(x => typeof x === 'number'), m = a.slice(0, i);
+        const slovo = typeof nahrada === 'function' ? nahrada(m) : nahrada;
+        if (slovo === m[0] || !m[0].endsWith('.')) return slovo;
+        const zbytek = a[i + 1].slice(a[i] + m[0].length);
+        return !zbytek.trim() || (konci && DALSI_VETA.test(zbytek)) ? slovo + '.' : slovo;
+      });
+    }
+    return text;
+  };
+})();
+
 // Log v Supabase (log.sql). Klíč je veřejný záměrně: databáze s ním dovolí jen vložit řádek, číst ne.
 const LOG_URL = 'https://pjxuwgqscvhnxeunugqg.supabase.co';
 const LOG_KEY = 'sb_publishable_ZFtAhmiWECQ4usFSbR9_sg_n4D9dQIR';
