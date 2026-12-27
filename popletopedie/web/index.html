@@ -155,7 +155,8 @@ const HINTS = {
   enter: 'Stroj převezme po stisku Enteru.',
 };
 
-// Hotové začátky: kliknutím se doplní a stroj hned píše. Model v online verzi může mít vlastní (presets).
+// Hotové začátky: kliknutím se doplní a stroj hned píše. Model může mít vlastní (online presets v napojeni.js,
+// lokálně popletopedieModel z popletopedie.py).
 const PRESETS = ['Karel IV. byl', 'Sopka je', 'Knedlík je', 'Pražský orloj je', 'Kočka domácí je'];
 
 let mode = localStorage.getItem('popletopedie-rezim') === 'enter' ? 'enter' : 'pauza';
@@ -196,7 +197,7 @@ for (const b of document.querySelectorAll('#modes button')) b.onclick = () => { 
 
 function showPresets() {
   for (const b of $('presets').querySelectorAll('button')) b.remove();
-  for (const text of window.popletopedieOnline?.model.presets ?? PRESETS) {
+  for (const text of window.popletopedieOnline?.model.presets ?? window.popletopedieModel?.presets ?? PRESETS) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = text + '…';
@@ -210,6 +211,7 @@ function showPresets() {
   }
 }
 showPresets();
+if (window.popletopedieModel?.about) $('about').textContent = window.popletopedieModel.about;   // lokální jiný model než c2
 
 // ---------- výběr modelu (online verze nabízí víc modelů, lokální aplikace má jeden) ----------
 // Vybraný model se stahuje na pozadí hned; stav stahování je vidět vedle přepínače
@@ -358,7 +360,7 @@ async function takeover() {
     const say = message => { if (controller === mine) setPhase('machine', message); };
     for await (const ev of online ? online.write(prompt, mine.signal, say) : fromServer(prompt, mine.signal)) {
       if (ev.prompt !== undefined) doc.prompt = ev.prompt;
-      else if (ev.text !== undefined) doc.text += ev.text;
+      else if (ev.text !== undefined) doc.text = ev.clean ?? doc.text + ev.text;   // clean: lokální server text upravil
       else if (ev.done) done = ev;
       render(true);
     }

@@ -15,7 +15,7 @@ D="$TMP/Popletopedie"
 mkdir -p "$D/model"
 cp -r aplikace.sh install.sh start.sh minigpt.py popletopedie.py popletopedie.desktop.in \
       popletopedie.service.in requirements.txt README.md web "$D/"
-cp ../LICENSE ../LICENSE-MODEL.md "$D/"
+cp ../LICENSE ../LICENSE-MODEL.md ../vystup.py "$D/"
 cp "$MODEL"/{config.json,tokenizer.json,model.sha256} "$D/model/"
 ln -s "$(realpath "$MODEL/model.safetensors")" "$D/model/model.safetensors"     # zip uloží obsah, ne odkaz
 rm -f "$OUT"

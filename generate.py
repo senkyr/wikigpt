@@ -2,8 +2,10 @@
 
     python generate.py "Praha je"
     python generate.py "Bylo jednou" --tokens 300 --temperature 0.7 --seed 1
+    python generate.py "Velocipéd jest" --model wikigpt-wintage2
 
 Váhy se při prvním spuštění stáhnou z GitHub Releases a ověří kontrolním součtem.
+Text modelu 19. století se upraví jako v Popletopedii online (vystup.py; --raw = bez úpravy).
 """
 
 import argparse
@@ -17,9 +19,11 @@ from safetensors.torch import load_file
 from tokenizers import Tokenizer
 
 from model import WikiGPT
+from vystup import tidy_stream, uklid_vystup
 
 MODELS = Path(__file__).resolve().parent / 'models'
 RELEASES = 'https://github.com/senkyr/wikigpt/releases/download'
+TIDY = {'wikigpt-wintage2': uklid_vystup}    # úprava dopsaného textu (zbytky digitalizace, dobové zkratky)
 
 
 def get_weights(name):
@@ -56,16 +60,20 @@ def main():
     parser.add_argument('--repetition-penalty', type=float, default=1.0)
     parser.add_argument('--seed', type=int)
     parser.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
+    parser.add_argument('--raw', action='store_true', help='text modelu bez úpravy (u wikigpt-wintage2)')
     args = parser.parse_args()
     if not args.prompt:
         parser.error('prompt nesmí být prázdný')
     if args.seed is not None:
         torch.manual_seed(args.seed)
     model, tokenizer = load(args.model, args.device)
+    tidy = None if args.raw else TIDY.get(args.model)
     print(args.prompt, end='', flush=True)
     ids = tokenizer.encode(args.prompt, add_special_tokens=False).ids
-    for token in model.stream(ids, args.tokens, args.temperature, args.top_p, args.repetition_penalty):
-        print(tokenizer.id_to_token(token), end='', flush=True)
+    pieces = (tokenizer.id_to_token(t)
+              for t in model.stream(ids, args.tokens, args.temperature, args.top_p, args.repetition_penalty))
+    for part in tidy_stream(pieces, tidy) if tidy else pieces:
+        print(part, end='', flush=True)
     print()
 
 

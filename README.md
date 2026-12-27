@@ -45,6 +45,8 @@ Váhy (277 MB) se při prvním spuštění stáhnou z [Releases](https://github.
 Grafická karta není potřeba. Menší a rychlejší model (134 MB) zvolíš přes `--model wikigpt-c1`, česko-slovenský
 přes `--model wikigpt-c4` (401 MB) nebo `--model wikigpt-c3` (342 MB), dobovou češtinou 19. století
 přes `--model wikigpt-wintage2` (401 MB). Model na text navazuje, začni proto větou nebo jejím začátkem, ne otázkou.
+Text modelu 19. století se upraví jako v Popletopedii online (`vystup.py`: zbytky digitalizace pryč, jednoznačné
+zkratky rozepsané) a vychází proto po odstavcích; `--raw` ukáže text modelu beze změny.
 
 ## Modely
 
