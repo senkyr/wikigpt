@@ -43,7 +43,8 @@ python generate.py "Praha je" --tokens 300 --temperature 0.7 --top-p 0.9 --repet
 
 Váhy (277 MB) se při prvním spuštění stáhnou z [Releases](https://github.com/senkyr/wikigpt/releases) a ověří kontrolním součtem.
 Grafická karta není potřeba. Menší a rychlejší model (134 MB) zvolíš přes `--model wikigpt-c1`, česko-slovenský
-přes `--model wikigpt-c4` (401 MB) nebo `--model wikigpt-c3` (342 MB). Model na text navazuje, začni proto větou nebo jejím začátkem, ne otázkou.
+přes `--model wikigpt-c4` (401 MB) nebo `--model wikigpt-c3` (342 MB), dobovou češtinou 19. století
+přes `--model wikigpt-wintage2` (401 MB). Model na text navazuje, začni proto větou nebo jejím začátkem, ne otázkou.
 
 ## Modely
 
@@ -59,11 +60,11 @@ na znak) a stenozáznamech Federálního shromáždění 1969–1992, tokenizer 
 (12 × 768 místo 12 × 704) a jinak stejný: na české Wikipedii je nejlepší ze všech, na beletrii o 0,7 % horší
 než c2. Česky začatý článek občas dopíší slovensky; kdo chce jen češtinu, zůstane u výchozího c2.
 
-**`wikigpt-wintage2`** (WintagePedie, jen v Popletopedii online) je c4 doučený na 230M tokenech českých knih
+**`wikigpt-wintage2`** (WintagePedie, *19. století* v Popletopedii online) je c4 doučený na 230M tokenech českých knih
 z 19. století (volná díla z [Czech-PD](https://huggingface.co/datasets/PleIAs/Czech-PD), OCR očištěné) a hesel
 Ottova slovníku naučného a Vlastenského slovníku historického (zkratky v heslech rozepsány). Na testovacích
 knihách z 19. století má 1,497 bitu na znak (c4 1,721), moderní Wikipedii záměrně zapomíná (1,714).
-Ve výstupu Popletopedie se rozepisuje jen pár jednoznačných dobových zkratek („hejtm.“, „r. 1848“) a mizí
+Píše jako heslo dobového slovníku, i s jeho zkratkami. Ve výstupu Popletopedie se rozepisuje jen pár jednoznačných dobových zkratek („hejtm.“, „r. 1848“) a mizí
 zbytky digitalizace, které model občas opíše z knih („Digitized by Google“).
 
 Čísla jsou **bity na znak** (BPC), méně je lépe. Pro srovnání: komprese `xz` potřebuje na stejný text z Wikipedie 2,79.
